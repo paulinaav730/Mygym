@@ -2,6 +2,8 @@
 
 import { ImageOff } from "lucide-react";
 import { useState } from "react";
+import { animationFor } from "@/data/animations";
+import { ExerciseAnimation } from "./ExerciseAnimation";
 
 type DemoKind = "image" | "video" | "youtube" | "link" | "none";
 
@@ -24,10 +26,42 @@ export function demoKind(url: string): DemoKind {
 }
 
 /** Muestra la demostración real del ejercicio o el aviso de "pendiente". */
-export function Demo({ url, compact = false, searchQuery }: { url: string; compact?: boolean; searchQuery?: string }) {
+export function Demo({
+  url,
+  compact = false,
+  searchQuery,
+  exerciseId,
+}: {
+  url: string;
+  compact?: boolean;
+  searchQuery?: string;
+  exerciseId?: string;
+}) {
   const [failed, setFailed] = useState(false);
   const kind = demoKind(url);
   const box = compact ? "h-40" : "aspect-video";
+  const anim = animationFor(exerciseId);
+  const searchHref = searchQuery
+    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery + " técnica correcta")}`
+    : null;
+
+  // Sin video propio: animación esquemática hecha para la app (si existe para el ejercicio).
+  if (anim && (kind === "none" || failed)) {
+    return (
+      <div className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-2">
+        <div className="flex items-center justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+          <span>Animación esquemática</span>
+          {searchHref && (
+            <a href={searchHref} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-lime-400 underline">
+              Ver video real
+            </a>
+          )}
+        </div>
+        <ExerciseAnimation anim={anim} className={compact ? "mx-auto h-48 w-full" : "mx-auto aspect-[260/215] w-full"} />
+        {anim.cue && <p className="px-1 pb-1 text-center text-sm text-zinc-300">{anim.cue}</p>}
+      </div>
+    );
+  }
 
   if (kind === "none" || failed) {
     return (
@@ -36,9 +70,9 @@ export function Demo({ url, compact = false, searchQuery }: { url: string; compa
         <span className="text-sm font-semibold">
           {failed ? "No se pudo cargar la demostración" : "Demostración visual pendiente"}
         </span>
-        {searchQuery && (
+        {searchHref && (
           <a
-            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery + " técnica correcta")}`}
+            href={searchHref}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm font-bold text-lime-400 underline"

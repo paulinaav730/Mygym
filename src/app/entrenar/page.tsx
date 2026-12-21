@@ -499,7 +499,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
           <Card>
             <ExerciseHeader info={info} ex={ex} index={idx} total={exercises.length} circuit={circuitInfo} />
             <div className="mt-3">
-              <Demo url={info?.demoUrl ?? ""} compact searchQuery={info?.name} />
+              <Demo url={info?.demoUrl ?? ""} compact searchQuery={info?.name} exerciseId={info?.id} />
             </div>
             <HowToButton info={info} className="mt-2 w-full" />
             {ex.notes && <p className="mt-2 rounded-lg bg-zinc-950 p-2 text-sm text-amber-200">📝 {ex.notes}</p>}

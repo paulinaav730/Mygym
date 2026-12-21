@@ -3,6 +3,7 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { demoKind } from "@/components/Demo";
+import { animationFor } from "@/data/animations";
 import { HowToButton } from "@/components/ExerciseDetail";
 import { Button, Card, Empty, Field, inputCls, Loading, Modal, PageHeader } from "@/components/ui";
 import { deleteExerciseInfo, exerciseInUse, newExerciseInfo, saveExerciseInfo } from "@/lib/routines";
@@ -65,7 +66,9 @@ function InfoForm({ initial, onDone }: { initial: ExerciseInfo; onDone: () => vo
         label="Demostración (GIF, video .mp4/.webm o YouTube)"
         hint={
           kind === "none"
-            ? "Vacío: se mostrará «Demostración visual pendiente»."
+            ? animationFor(f.id)
+              ? "Vacío: se mostrará la animación esquemática."
+              : "Vacío: se mostrará «Demostración visual pendiente»."
             : kind === "link"
               ? "No se reconoce como GIF/video: se mostrará como enlace."
               : `Detectado: ${kind === "image" ? "GIF/imagen animada" : kind === "video" ? "video" : "YouTube"}`
@@ -114,7 +117,7 @@ export default function LibraryPage() {
               <div className="min-w-0">
                 <h2 className="font-bold">{l.name}</h2>
                 <p className="text-sm text-zinc-400">{[l.muscleGroup, l.equipment].filter(Boolean).join(" · ") || "—"}</p>
-                <p className="mt-1 text-xs text-zinc-500">{l.demoUrl ? "Con demostración" : "Demostración visual pendiente"}</p>
+                <p className="mt-1 text-xs text-zinc-500">{l.demoUrl ? "Con video propio" : animationFor(l.id) ? "Con animación esquemática" : "Demostración visual pendiente"}</p>
               </div>
               <div className="flex gap-1">
                 <button type="button" aria-label="Editar" className="rounded-lg bg-zinc-800 p-2" onClick={() => setEditing(l)}>

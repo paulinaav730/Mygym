@@ -53,4 +53,4 @@ Los datos viven en el navegador del celular: usa **Ajustes → Exportar** para h
 
 - Recordatorios: usan notificaciones del navegador mientras la app está abierta o en segundo plano activa. **No** llegan con la app cerrada (no hay push con servidor en esta versión).
 - El aviso sonoro depende de que el navegador permita audio; en iPhone el modo silencio puede bloquearlo. La vibración solo funciona en Android.
-- Demostraciones visuales: cada ficha admite una URL de GIF, video (.mp4/.webm) o YouTube. Sin URL se muestra «Demostración visual pendiente».
+- Demostraciones visuales: los 34 ejercicios incluyen una animación esquemática propia (figura simple, funciona sin conexión). Si agregas en la ficha una URL de GIF, video (.mp4/.webm) o YouTube, se muestra ese video en lugar de la animación.
