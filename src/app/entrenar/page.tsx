@@ -9,6 +9,7 @@ import {
   Pause,
   Play,
   Plus,
+  Repeat,
   RotateCcw,
   Timer as TimerIcon,
   Trash2,
@@ -26,11 +27,14 @@ import type { ActiveSession, AppState, ExerciseInfo, HistoryEntry, SetLog, Stage
 import { cx, formatDuration, formatRepsTarget, formatSeconds, formatTimer } from "@/lib/utils";
 import {
   addExtraSet,
+  circuitNextIndex,
+  circuitRound,
   clearTimer,
   completeSet,
   discardWorkout,
   finishWorkout,
   goToNextExercise,
+  inCircuit,
   lastSetsFor,
   mainStageComplete,
   markExerciseDone,
@@ -313,7 +317,7 @@ function SetRow({
         <div className="mt-3">
           <TimerPanel
             timer={restTimer}
-            title={`Descanso entre series · próxima: serie ${idx + 1}`}
+            title={`${restTimer.label} · próxima: serie ${idx + 1}`}
             finishedContent={
               <Button variant="primary" size="xl" onClick={clearTimer}>
                 <Play /> COMENZAR SIGUIENTE SERIE
@@ -330,18 +334,47 @@ function SetRow({
   );
 }
 
-function ExerciseHeader({ info, ex, index, total }: { info?: ExerciseInfo; ex: ActiveSession["routine"]["exercises"][number]; index: number; total: number }) {
+function ExerciseHeader({
+  info,
+  ex,
+  index,
+  total,
+  circuit,
+}: {
+  info?: ExerciseInfo;
+  ex: ActiveSession["routine"]["exercises"][number];
+  index: number;
+  total: number;
+  circuit: { round: number; total: number; betweenSec: number; afterRoundSec: number } | null;
+}) {
   return (
     <div>
       <p className="text-xs font-bold uppercase text-lime-400">
         Ejercicio {index + 1} de {total}
       </p>
+      {circuit && (
+        <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-3 py-1 text-sm font-extrabold text-sky-300">
+          <Repeat size={14} /> CIRCUITO · Ronda {circuit.round} de {circuit.total}
+        </p>
+      )}
       <h2 className="text-2xl font-black">{info?.name ?? "Ejercicio"}</h2>
       <div className="mt-1 flex flex-wrap gap-2 text-xs">
         {info?.muscleGroup && <span className="rounded-full bg-zinc-800 px-2 py-1">{info.muscleGroup}</span>}
         {info?.equipment && <span className="rounded-full bg-zinc-800 px-2 py-1">{info.equipment}</span>}
         <span className="rounded-full bg-zinc-800 px-2 py-1">{ex.sets.length} series</span>
       </div>
+      {circuit ? (
+        <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-zinc-300">
+          <div className="rounded-lg bg-zinc-950 p-2">
+            Entre ejercicios del circuito<br />
+            <b className="text-base">{formatSeconds(circuit.betweenSec)}</b>
+          </div>
+          <div className="rounded-lg bg-zinc-950 p-2">
+            Al terminar cada ronda<br />
+            <b className="text-base">{formatSeconds(circuit.afterRoundSec)}</b>
+          </div>
+        </div>
+      ) : (
       <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-zinc-300">
         <div className="rounded-lg bg-zinc-950 p-2">
           Descanso entre series<br />
@@ -352,6 +385,7 @@ function ExerciseHeader({ info, ex, index, total }: { info?: ExerciseInfo; ex: A
           <b className="text-base">{formatSeconds(ex.restAfterExerciseSec)}</b>
         </div>
       </div>
+      )}
     </div>
   );
 }
@@ -384,9 +418,16 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
   const totalDone = exercises.reduce((n, e) => n + (a.logs[e.id]?.filter((l) => l.done).length ?? 0), 0);
   const allDone = mainStageComplete(a);
 
-  // Próximo ejercicio pendiente
-  let nextIdx: number | null = null;
-  for (let k = 1; k <= exercises.length; k++) {
+  const circ = inCircuit(a, ex.id) && !exDone ? circuitRound(a) : null;
+  const circuitInfo =
+    circ && a.routine.circuit
+      ? { ...circ, betweenSec: a.routine.circuit.restBetweenExercisesSec, afterRoundSec: a.routine.circuit.restAfterRoundSec }
+      : null;
+
+  // Próximo ejercicio pendiente (en circuito: el siguiente del circuito)
+  const circNext = circ ? circuitNextIndex(a, ex.id) : null;
+  let nextIdx: number | null = circNext !== null && circNext !== idx ? circNext : null;
+  for (let k = 1; nextIdx === null && k <= exercises.length; k++) {
     const i = (idx + k) % exercises.length;
     if (i !== idx && !a.exerciseDone[exercises[i].id]) {
       nextIdx = i;
@@ -456,7 +497,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
       ) : (
         <>
           <Card>
-            <ExerciseHeader info={info} ex={ex} index={idx} total={exercises.length} />
+            <ExerciseHeader info={info} ex={ex} index={idx} total={exercises.length} circuit={circuitInfo} />
             <div className="mt-3">
               <Demo url={info?.demoUrl ?? ""} compact searchQuery={info?.name} />
             </div>
@@ -547,6 +588,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
                   <span className="flex items-center gap-2">
                     {d ? <CheckCircle2 size={18} className="text-lime-400" /> : <Circle size={18} className="text-zinc-600" />}
                     <span className={cx(d && "text-zinc-400")}>{inf?.name ?? "Ejercicio"}</span>
+                    {inCircuit(a, e.id) && <Repeat size={14} className="text-sky-400" aria-label="En circuito" />}
                   </span>
                   <span className="text-xs text-zinc-400">
                     {l.filter((x) => x.done).length}/{l.length}

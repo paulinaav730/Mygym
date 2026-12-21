@@ -51,6 +51,14 @@ export interface RoutineExercise {
   notes: string;
 }
 
+/** Ejercicios que se hacen alternados (una serie de cada uno por ronda). */
+export interface CircuitConfig {
+  /** Ids de RoutineExercise en el orden del circuito. */
+  exerciseIds: string[];
+  restBetweenExercisesSec: number;
+  restAfterRoundSec: number;
+}
+
 export interface Routine {
   id: string;
   name: string;
@@ -61,6 +69,9 @@ export interface Routine {
   exercises: RoutineExercise[];
   stretches: StretchItem[];
   createdAt: number;
+  /** Días opcionales: suman a la racha si se entrena y no la rompen si no. */
+  optional?: boolean;
+  circuit?: CircuitConfig | null;
 }
 
 export interface Settings {
@@ -75,6 +86,8 @@ export interface Settings {
   lastReminderDate: string | null;
   /** Reglas personales mostradas en Inicio. */
   rules: string[];
+  /** Versión de las rutinas de fábrica aplicadas. */
+  seedVersion?: number;
 }
 
 export type TimerKind = "set" | "exercise" | "activity";

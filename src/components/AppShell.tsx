@@ -91,7 +91,7 @@ function ReminderWatcher() {
     if (s.settings.lastReminderDate === today) return;
     const [hh, mm] = s.settings.reminderTime.split(":").map(Number);
     if (d.getHours() * 60 + d.getMinutes() < hh * 60 + mm) return;
-    const routines = routinesForDay(s, d.getDay() as Weekday);
+    const routines = routinesForDay(s, d.getDay() as Weekday).filter((r) => !r.optional);
     if (!routines.length || trainedDates(s).has(today) || s.activeSession) return;
     updateSettings({ lastReminderDate: today });
     void showNotification("MY GYM · Hora de entrenar", `Hoy toca: ${routines.map((r) => r.name).join(", ")}`);

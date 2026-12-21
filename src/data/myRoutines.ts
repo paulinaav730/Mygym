@@ -2,27 +2,43 @@
  * Rutinas del usuario ("Gimnasio v3"), transcritas sin alterar ejercicios, orden,
  * series ni repeticiones. Los pesos no fueron proporcionados: quedan vacíos (null).
  *
- * DESCANSOS PROVISIONALES (pendientes de confirmar por el usuario):
- *  - Entre series: la rutina indica rangos (compuestos 1:30–2 min, aislados 45–60 s).
- *    Se usa provisionalmente el valor inferior de cada rango.
- *  - Abdomen: no se indicó descanso → provisional 45 s.
- *  - Entre ejercicios: no se indicó → provisional 120 s.
+ * DESCANSOS (confirmados por el usuario):
+ *  - Entre series: compuestos 90 s (120 s en hip thrust con barra, peso muerto rumano
+ *    con barra y sentadilla), aislados 60 s, abdomen 45 s.
+ *  - Entre ejercicios: 120 s.
+ *  - Viernes en circuito (hip thrust → remo en T → press de pecho, 3 rondas):
+ *    30 s entre ejercicios y 90 s al terminar cada ronda.
  *  Todos son editables en la app.
  */
 import type { Routine, RoutineExercise, StretchItem, WarmupItem, Weekday } from "@/lib/types";
 
 export const REST = {
   compoundSets: 90,
-  isolatedSets: 45,
+  heavyCompoundSets: 120,
+  isolatedSets: 60,
   absSets: 45,
   betweenExercises: 120,
 };
 
 type Kind = "Compuesto" | "Compuesto · en circuito" | "Aislado" | "Abdomen" | "Cardio";
 
+/** Compuestos con 2 min de descanso entre series. */
+const HEAVY = new Set(["ex-hip-thrust-barra", "ex-peso-muerto-rumano", "ex-sentadilla"]);
+
+/** Versión de las rutinas de fábrica: se incrementa cuando cambian por pedido del usuario. */
+export const SEED_VERSION = 2;
+
 function ex(id: string, exerciseId: string, kind: Kind, sets: number, reps: string, notes = ""): RoutineExercise {
   const restSets =
-    kind === "Cardio" ? 0 : kind === "Aislado" ? REST.isolatedSets : kind === "Abdomen" ? REST.absSets : REST.compoundSets;
+    kind === "Cardio"
+      ? 0
+      : kind === "Aislado"
+        ? REST.isolatedSets
+        : kind === "Abdomen"
+          ? REST.absSets
+          : HEAVY.has(exerciseId)
+            ? REST.heavyCompoundSets
+            : REST.compoundSets;
   return {
     id,
     exerciseId,
@@ -190,7 +206,8 @@ const viernes: Routine = {
   name: "Viernes – Full Body + Abdomen + Cardio largo",
   days: [5 as Weekday],
   muscleGroup: "Full Body + Abdomen",
-  estimatedMin: 85,
+  estimatedMin: 80,
+  circuit: { exerciseIds: ["vie-1", "vie-2", "vie-3"], restBetweenExercisesSec: 30, restAfterRoundSec: 90 },
   warmup: warmupA("vie", "Hip thrust o puente de glúteo"),
   exercises: [
     ex("vie-1", "ex-hip-thrust-o-puente", "Compuesto · en circuito", 3, "15"),
@@ -213,10 +230,11 @@ const flexibilidad: Routine = {
   ...base,
   id: "r-flexibilidad",
   name: "Sábado y Domingo – Descanso + Flexibilidad",
-  // Sin días asignados: sábado y domingo siguen siendo días de descanso (pendiente de confirmar).
-  days: [],
+  // Días opcionales: suman a la racha si se entrena, no la rompen si no.
+  days: [6 as Weekday, 0 as Weekday],
+  optional: true,
   muscleGroup: "Flexibilidad",
-  estimatedMin: 30,
+  estimatedMin: 25,
   warmup: [{ id: "flex-w1", name: "Calor antes de estirar", instructions: "5 min de calor antes", durationSec: 300 }],
   exercises: [ex("flex-c1", "ex-caminata-suave", "Cardio", 1, "")],
   stretches: [

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { MY_EXERCISES } from "@/data/myExercises";
-import { MY_ROUTINES, MY_RULES } from "@/data/myRoutines";
+import { MY_ROUTINES, MY_RULES, SEED_VERSION } from "@/data/myRoutines";
 import type { AppState, Settings } from "./types";
 import { deepClone } from "./utils";
 
@@ -41,6 +41,7 @@ export function seededState(): AppState {
   s.routines = deepClone(MY_ROUTINES).map((r) => ({ ...r, createdAt: Date.now() }));
   s.library = deepClone(MY_EXERCISES);
   s.settings.rules = [...MY_RULES];
+  s.settings.seedVersion = SEED_VERSION;
   return s;
 }
 

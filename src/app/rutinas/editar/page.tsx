@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { Button, Card, Field, inputCls, Loading, Modal, PageHeader } from "@/components/ui";
 import { newExerciseInfo, newRoutine, saveExerciseInfo, saveRoutine } from "@/lib/routines";
 import { getState, useAppState } from "@/lib/store";
-import type { ExerciseInfo, Routine, RoutineExercise, StretchItem, WarmupItem, Weekday } from "@/lib/types";
+import type { CircuitConfig, ExerciseInfo, Routine, RoutineExercise, StretchItem, WarmupItem, Weekday } from "@/lib/types";
 import { cx, deepClone, uid, WEEK_ORDER, WEEKDAYS_SHORT } from "@/lib/utils";
 
 function move<T>(list: T[], i: number, d: -1 | 1): T[] {
@@ -240,6 +240,69 @@ function ExerciseEditor({
   );
 }
 
+/* ------------------------------ Circuito ------------------------------ */
+
+function CircuitEditor({
+  r,
+  library,
+  onChange,
+}: {
+  r: Routine;
+  library: ExerciseInfo[];
+  onChange: (c: CircuitConfig | null) => void;
+}) {
+  const c = r.circuit ?? null;
+  const ids = new Set(c?.exerciseIds ?? []);
+  const toggle = (id: string) => {
+    const next = new Set(ids);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    const exerciseIds = r.exercises.filter((e) => next.has(e.id)).map((e) => e.id);
+    onChange(
+      exerciseIds.length
+        ? { exerciseIds, restBetweenExercisesSec: c?.restBetweenExercisesSec ?? 30, restAfterRoundSec: c?.restAfterRoundSec ?? 90 }
+        : null,
+    );
+  };
+  return (
+    <div className="rounded-xl border border-sky-500/40 p-3">
+      <p className="font-bold">Modo circuito</p>
+      <p className="mb-2 text-xs text-zinc-400">
+        Los ejercicios marcados se alternan: una serie de cada uno por ronda, en el orden de la rutina. El número de rondas es el número de series.
+      </p>
+      <div className="flex flex-col gap-1">
+        {r.exercises.map((e) => (
+          <label key={e.id} className="flex items-center gap-2 py-1">
+            <input type="checkbox" className="h-5 w-5 accent-sky-400" checked={ids.has(e.id)} onChange={() => toggle(e.id)} />
+            <span>{library.find((l) => l.id === e.exerciseId)?.name ?? "Ejercicio"}</span>
+          </label>
+        ))}
+      </div>
+      {c && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Field label="Entre ejercicios (s)">
+            <input
+              className={inputCls}
+              inputMode="numeric"
+              value={c.restBetweenExercisesSec}
+              onChange={(e) => onChange({ ...c, restBetweenExercisesSec: intOr(e.target.value, 0) })}
+            />
+          </Field>
+          <Field label="Al terminar ronda (s)">
+            <input
+              className={inputCls}
+              inputMode="numeric"
+              value={c.restAfterRoundSec}
+              onChange={(e) => onChange({ ...c, restAfterRoundSec: intOr(e.target.value, 0) })}
+            />
+          </Field>
+        </div>
+      )}
+      {c && c.exerciseIds.length < 2 && <p className="mt-2 text-xs text-amber-300">Marca al menos 2 ejercicios para formar un circuito.</p>}
+    </div>
+  );
+}
+
 /* ------------------------------ Editor ------------------------------ */
 
 function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
@@ -346,6 +409,18 @@ function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
               })}
             </div>
           </div>
+          <label className="flex items-center justify-between gap-3">
+            <span>
+              <span className="font-semibold">Días opcionales</span>
+              <span className="block text-xs text-zinc-500">Suman a la racha si entrenas y no la rompen si no.</span>
+            </span>
+            <input
+              type="checkbox"
+              className="h-7 w-7 shrink-0 accent-lime-400"
+              checked={!!r.optional}
+              onChange={(e) => change({ optional: e.target.checked })}
+            />
+          </label>
         </Card>
       )}
 
@@ -370,11 +445,19 @@ function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
                 <RowTools
                   onUp={() => change({ exercises: move(r.exercises, i, -1) })}
                   onDown={() => change({ exercises: move(r.exercises, i, 1) })}
-                  onDelete={() => change({ exercises: r.exercises.filter((x) => x.id !== ex.id) })}
+                  onDelete={() =>
+                    change({
+                      exercises: r.exercises.filter((x) => x.id !== ex.id),
+                      circuit: r.circuit
+                        ? { ...r.circuit, exerciseIds: r.circuit.exerciseIds.filter((id) => id !== ex.id) }
+                        : r.circuit,
+                    })
+                  }
                 />
               }
             />
           ))}
+          <CircuitEditor r={r} library={s.library} onChange={(circuit) => change({ circuit })} />
           <div className="flex flex-col gap-2 rounded-xl border border-dashed border-zinc-700 p-3">
             <span className="text-sm font-bold">Agregar ejercicio</span>
             <select className={inputCls} value={picker} onChange={(e) => setPicker(e.target.value)}>

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ActivityCalendar } from "@/components/Calendar";
 import { Button, Card, Empty, Loading, ProgressBar } from "@/components/ui";
-import { routinesForDay } from "@/lib/routines";
+import { SEED_VERSION } from "@/data/myRoutines";
+import { restoreMyRoutines, routinesForDay } from "@/lib/routines";
 import { useAppState } from "@/lib/store";
 import { computeStreaks, nextScheduled, totalCompleted, trainedDates, weekSummary } from "@/lib/stats";
 import type { Weekday } from "@/lib/types";
@@ -57,6 +58,19 @@ export default function Dashboard() {
         </h1>
       </header>
 
+      {(s.settings.seedVersion ?? 1) < SEED_VERSION && (
+        <Card className="border-sky-500/60">
+          <p className="font-bold">Actualización de tus rutinas disponible</p>
+          <p className="mb-3 text-sm text-zinc-400">
+            Descansos confirmados, circuito del viernes, implementos, duraciones y flexibilidad opcional en fin de semana. Reemplaza tus
+            6 rutinas de fábrica (conserva historial, otras rutinas y demostraciones).
+          </p>
+          <Button variant="primary" className="w-full" onClick={restoreMyRoutines}>
+            Aplicar actualización
+          </Button>
+        </Card>
+      )}
+
       {active ? (
         <Card className="border-lime-400/60">
           <p className="text-xs font-bold uppercase text-lime-400">Entrenamiento en curso</p>
@@ -78,6 +92,7 @@ export default function Dashboard() {
           {today.map((r) => (
             <div key={r.id} className="mt-2">
               <p className="text-xl font-bold">{r.name}</p>
+              {r.optional && <p className="text-xs font-bold uppercase text-sky-400">Opcional · suma a la racha, no la rompe</p>}
               <p className="mb-3 text-sm text-zinc-400">
                 {r.muscleGroup || "—"} · {r.exercises.length} ejercicios · ~{r.estimatedMin} min
               </p>

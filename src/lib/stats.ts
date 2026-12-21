@@ -1,4 +1,4 @@
-import { scheduledDays } from "./routines";
+import { optionalDays, scheduledDays } from "./routines";
 import type { AppState, HistoryEntry, Weekday } from "./types";
 import { addDays, dateKey, parseDateKey, startOfDay, startOfWeek } from "./utils";
 
@@ -25,11 +25,13 @@ export interface Streaks {
  * Racha basada en días programados: cada día programado cumplido suma 1,
  * un día programado pasado sin entrenar la rompe, los días de descanso no cuentan.
  * Hoy, si aún no se entrenó, no rompe la racha.
+ * Días opcionales: si se entrena suman 1; si no, no la rompen.
  */
 export function computeStreaks(s: AppState, today: Date = new Date()): Streaks {
   const days = scheduledDays(s);
+  const optional = optionalDays(s);
   const trained = trainedDates(s);
-  if (days.size === 0) return { current: 0, best: 0 };
+  if (days.size === 0 && optional.size === 0) return { current: 0, best: 0 };
 
   let startTs = s.settings.createdAt;
   for (const h of s.history) startTs = Math.min(startTs, h.startedAt);
@@ -48,6 +50,9 @@ export function computeStreaks(s: AppState, today: Date = new Date()): Streaks {
       } else if (key !== todayKey) {
         current = 0;
       }
+    } else if (optional.has(d.getDay() as Weekday) && trained.has(key)) {
+      current++;
+      best = Math.max(best, current);
     }
     d = addDays(d, 1);
   }
@@ -114,7 +119,7 @@ export function dayStatus(s: AppState, d: Date, today: Date = new Date()): DaySt
 export function nextScheduled(s: AppState, from: Date = new Date()) {
   for (let i = 1; i <= 7; i++) {
     const d = addDays(startOfDay(from), i);
-    const routine = s.routines.find((r) => r.days.includes(d.getDay() as Weekday));
+    const routine = s.routines.find((r) => !r.optional && r.days.includes(d.getDay() as Weekday));
     if (routine) return { date: d, routine };
   }
   return null;

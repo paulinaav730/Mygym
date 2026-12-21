@@ -243,6 +243,73 @@ function closeExercise(a: ActiveSession, exId: string): ActiveSession {
   };
 }
 
+/* ------------------------------ Circuito ------------------------------ */
+
+/** Ids del circuito, en el orden de la rutina. */
+export function circuitIds(a: ActiveSession): string[] {
+  const c = a.routine.circuit;
+  if (!c) return [];
+  const members = new Set(c.exerciseIds);
+  return a.routine.exercises.filter((e) => members.has(e.id)).map((e) => e.id);
+}
+
+/** Índice del próximo ejercicio del circuito con series pendientes (o null). */
+export function circuitNextIndex(a: ActiveSession, exId: string): number | null {
+  const ids = circuitIds(a);
+  const pos = ids.indexOf(exId);
+  for (let k = 1; k <= ids.length; k++) {
+    const id = ids[(pos + k) % ids.length];
+    if ((a.logs[id] ?? []).some((l) => !l.done)) return a.routine.exercises.findIndex((e) => e.id === id);
+  }
+  return null;
+}
+
+export function inCircuit(a: ActiveSession, exId: string): boolean {
+  return circuitIds(a).length > 1 && circuitIds(a).includes(exId);
+}
+
+/** Ronda actual (1..n) y total de rondas del circuito. */
+export function circuitRound(a: ActiveSession): { round: number; total: number } {
+  const ids = circuitIds(a);
+  const total = Math.max(0, ...ids.map((id) => a.logs[id]?.length ?? 0));
+  const done = Math.min(...ids.map((id) => a.logs[id]?.filter((l) => l.done).length ?? 0));
+  return { round: Math.min(total, done + 1), total };
+}
+
+/**
+ * Serie completada dentro de un circuito: pasa al siguiente ejercicio del circuito
+ * con el descanso entre ejercicios, o con el descanso entre rondas al cerrar la ronda.
+ * Al terminar todas las rondas, cierra el circuito con el descanso entre ejercicios normal.
+ */
+function advanceCircuit(a: ActiveSession, exId: string): ActiveSession {
+  const c = a.routine.circuit!;
+  const ids = circuitIds(a);
+  const pending = (id: string) => (a.logs[id] ?? []).some((l) => !l.done);
+  if (!ids.some(pending)) {
+    let closed = a;
+    for (const id of ids) closed = { ...closed, exerciseDone: { ...closed.exerciseDone, [id]: true } };
+    return closeExercise(closed, exId);
+  }
+  const pos = ids.indexOf(exId);
+  let nextPos = -1;
+  for (let k = 1; k <= ids.length; k++) {
+    const p = (pos + k) % ids.length;
+    if (pending(ids[p])) {
+      nextPos = p;
+      break;
+    }
+  }
+  const wrapped = nextPos <= pos;
+  const sec = wrapped ? c.restAfterRoundSec : c.restBetweenExercisesSec;
+  const nextIndex = a.routine.exercises.findIndex((e) => e.id === ids[nextPos]);
+  return {
+    ...a,
+    exerciseIndex: nextIndex,
+    awaitingNextExercise: false,
+    timer: sec > 0 ? makeTimer("set", wrapped ? "Descanso entre rondas" : "Descanso del circuito", sec) : null,
+  };
+}
+
 /** Completa una serie y aplica la regla de descansos. */
 export function completeSet(exId: string, idx: number) {
   updateSession((a) => {
@@ -250,6 +317,7 @@ export function completeSet(exId: string, idx: number) {
       i === idx ? { ...l, done: true, completedAt: Date.now() } : l,
     );
     let next: ActiveSession = { ...a, logs: { ...a.logs, [exId]: logs } };
+    if (inCircuit(a, exId)) return advanceCircuit(next, exId);
     const remaining = logs.filter((l) => !l.done).length;
     const ex = a.routine.exercises.find((e) => e.id === exId)!;
     if (remaining > 0) {

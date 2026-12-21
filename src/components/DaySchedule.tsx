@@ -9,7 +9,7 @@ import { inputCls } from "./ui";
 export function DaySchedule({ s }: { s: AppState }) {
   return (
     <div>
-      <p className="mb-3 text-sm text-zinc-400">Los días sin rutina son días de descanso y no rompen la racha.</p>
+      <p className="mb-3 text-sm text-zinc-400">Los días sin rutina son días de descanso y no rompen la racha. Las rutinas opcionales suman a la racha si las haces y no la rompen si no.</p>
       <div className="flex flex-col gap-2">
         {WEEK_ORDER.map((d: Weekday) => {
           const current = s.routines.find((r) => r.days.includes(d));
@@ -21,6 +21,7 @@ export function DaySchedule({ s }: { s: AppState }) {
                 {s.routines.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name || "Sin nombre"}
+                    {r.optional ? " (opcional)" : ""}
                   </option>
                 ))}
               </select>
