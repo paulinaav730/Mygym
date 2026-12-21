@@ -613,3 +613,187 @@ export function warmupAnimationFor(name: string, firstExerciseId?: string): Anim
 
 /** Todas las animaciones de calentamiento (para revisión). */
 export const WARMUP_ANIMATIONS = WARMUP;
+
+/* ------------------------------ Estiramientos ------------------------------ */
+// Estiramientos estáticos: la figura entra en la postura y la mantiene un momento.
+
+/** Ida a la postura, mantener y volver. */
+const hold = (entry: Pose, stretch: Pose): Pose[] => [entry, stretch, stretch];
+
+const FLOOR_VIEW: Anim["view"] = [0, 60, 260, 150];
+
+const STRETCH: Record<string, Anim> = {
+  figure4: {
+    duration: 5,
+    view: FLOOR_VIEW,
+    cue: "Boca arriba, tobillo sobre la rodilla contraria; acerca las piernas al pecho.",
+    keys: hold(
+      { hip: [140, 190], torso: 180, head: 180, legs: [abs([166, 152], 1, -60), abs([186, 196], -1, 0)], arms: [abs([140, 197], -1), abs([140, 197], -1)] },
+      { hip: [140, 190], torso: 180, head: 180, legs: [abs([138, 141], 1, -60), abs([178, 150], -1, -20)], arms: [abs([156, 150], -1), abs([156, 150], -1)] },
+    ),
+  },
+  glutealCross: {
+    duration: 5,
+    view: [0, 40, 260, 170],
+    cue: "Sentada, cruza la pierna y abraza la rodilla hacia el pecho; espalda larga.",
+    keys: hold(
+      { hip: [96, 192], torso: -88, legs: [abs([140, 196], -1, 0), abs([184, 196], -1, -80)], arms: [abs([104, 198], 1), abs([90, 198], 1)] },
+      { hip: [96, 192], torso: -80, legs: [abs([124, 196], -1, 0), abs([184, 196], -1, -80)], arms: [abs([124, 150], -1), abs([124, 150], -1)] },
+    ),
+  },
+  hamstringBand: {
+    duration: 5,
+    view: [0, 50, 260, 160],
+    cue: "Boca arriba con la banda en el pie: sube la pierna estirada hasta sentir el femoral.",
+    props: [{ kind: "line", from: "hand", to: "ankle", w: 2, color: "weight" }],
+    keys: hold(
+      { hip: [120, 190], torso: 180, head: 180, legs: [polarLeg(-40, 88, -40), abs([208, 196], -1, -80)], arms: [polar(-35, 56), polar(-35, 56)] },
+      { hip: [120, 190], torso: 180, head: 180, legs: [polarLeg(-82, 88, -82), abs([208, 196], -1, -80)], arms: [polar(-55, 56), polar(-55, 56)] },
+    ),
+  },
+  quadStanding: {
+    duration: 5,
+    cue: "De pie, lleva el talón al glúteo con las rodillas juntas; apóyate si lo necesitas.",
+    props: [{ kind: "line", from: [196, 30], to: [196, 200], w: 6 }],
+    keys: hold(
+      { hip: [128, 104], torso: -90, legs: [abs([112, 168], -1, 170), abs([128, 194])], arms: [rel([-2, 60]), abs([196, 100], 1)] },
+      { hip: [128, 104], torso: -90, legs: [abs([112, 110], -1, -100), abs([128, 194])], arms: [abs([112, 106], -1), abs([196, 100], 1)] },
+    ),
+  },
+  hipFlexorLunge: {
+    duration: 5,
+    cue: "Rodilla de atrás en el suelo: lleva la cadera al frente y aprieta el glúteo.",
+    keys: hold(
+      { hip: [112, 148], torso: -90, legs: [abs([172, 196], -1, 0), abs([64, 196], -1, 180)], arms: [abs([164, 150], 1), polar(90, 60)] },
+      { hip: [126, 156], torso: -96, legs: [abs([172, 196], -1, 0), abs([72, 196], -1, 180)], arms: [polar(-82, 61), polar(-82, 61)] },
+    ),
+  },
+  butterfly: {
+    duration: 5,
+    view: [0, 50, 260, 160],
+    cue: "Sentada, plantas juntas: deja caer las rodillas hacia los lados y lleva el pecho al frente.",
+    keys: hold(
+      { hip: [100, 192], torso: -86, legs: [abs([128, 196], -1, 0), abs([128, 196], -1, 0)], arms: [abs([130, 194], 1), abs([130, 194], 1)] },
+      { hip: [100, 192], torso: -62, head: -50, legs: [abs([140, 196], -1, 0), abs([140, 196], -1, 0)], arms: [abs([142, 194], 1), abs([142, 194], 1)] },
+    ),
+  },
+  calfWall: {
+    duration: 5,
+    cue: "Manos en la pared, pierna de atrás estirada y talón en el suelo; inclínate al frente.",
+    props: [{ kind: "line", from: [206, 20], to: [206, 200], w: 8 }],
+    keys: hold(
+      { hip: [124, 108], torso: -78, legs: [abs([162, 194]), abs([84, 194], -1, 0)], arms: [abs([202, 74], 1), abs([202, 74], 1)] },
+      { hip: [138, 114], torso: -68, legs: [abs([166, 194]), abs([82, 194], -1, 0)], arms: [abs([202, 74], 1), abs([202, 74], 1)] },
+    ),
+  },
+  childPose: {
+    duration: 5,
+    view: [0, 70, 260, 140],
+    cue: "De rodillas, siéntate sobre los talones y estira los brazos al frente.",
+    keys: hold(
+      quad(),
+      { hip: [76, 160], torso: 32, head: 15, legs: [abs([66, 196], -1, 180), abs([66, 196], -1, 180)], arms: [abs([198, 196], 1), abs([198, 196], 1)] },
+    ),
+  },
+  chestDoor: {
+    duration: 5,
+    cue: "Antebrazo en el marco a la altura del hombro; da un paso al frente.",
+    props: [{ kind: "line", from: [94, 4], to: [94, 200], w: 8 }],
+    view: [0, -5, 260, 215],
+    keys: hold(
+      { hip: [126, 104], torso: -90, legs: [abs([134, 194]), abs([120, 194])], arms: [abs([98, 18], 1), rel([2, 58])] },
+      { hip: [140, 104], torso: -88, legs: [abs([160, 194]), abs([122, 194])], arms: [abs([98, 18], 1), rel([2, 58])] },
+    ),
+  },
+  crossArm: {
+    duration: 5,
+    ...FRONT,
+    cue: "Vista de frente: cruza el brazo estirado y empújalo hacia el pecho con la otra mano.",
+    keys: hold(
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([-58, 8], 1), rel([34, 18], -1)] },
+    ),
+  },
+  tricepsOverhead: {
+    duration: 5,
+    ...FRONT,
+    view: [0, -10, 260, 215],
+    cue: "Vista de frente: codo arriba, mano detrás de la cabeza; empuja el codo suave.",
+    keys: hold(
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([-16, -14], -1), rel([36, -34], 1)] },
+    ),
+  },
+  neckSide: {
+    duration: 5,
+    ...FRONT,
+    cue: "Vista de frente: inclina la oreja hacia el hombro, hombros abajo.",
+    keys: hold(
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [130, 104], torso: -90, head: -55, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+    ),
+  },
+  cobra: {
+    duration: 5,
+    view: FLOOR_VIEW,
+    cue: "Boca abajo, manos bajo los hombros: eleva el pecho suave, cadera en el suelo.",
+    keys: hold(
+      { hip: [116, 192], torso: -2, head: -10, legs: [abs([28, 194], 1, 175), abs([28, 194], 1, 175)], arms: [abs([166, 198], 1), abs([166, 198], 1)] },
+      { hip: [116, 192], torso: -30, head: -40, legs: [abs([28, 194], 1, 175), abs([28, 194], 1, 175)], arms: [abs([164, 198], 1), abs([164, 198], 1)] },
+    ),
+  },
+  seatedPike: {
+    duration: 5,
+    view: FLOOR_VIEW,
+    cue: "Sentada con piernas estiradas: inclínate desde la cadera hacia los pies.",
+    keys: hold(
+      { hip: [86, 192], torso: -82, legs: [abs([174, 196], -1, -80), abs([174, 196], -1, -80)], arms: [abs([126, 186], 1), abs([126, 186], 1)] },
+      { hip: [86, 192], torso: -28, head: -15, legs: [abs([174, 196], -1, -80), abs([174, 196], -1, -80)], arms: [abs([170, 184], 1), abs([170, 184], 1)] },
+    ),
+  },
+  pigeon: {
+    duration: 5,
+    view: [0, 50, 260, 160],
+    cue: "Pierna de adelante doblada, la de atrás estirada; baja el torso hacia el suelo.",
+    keys: hold(
+      { hip: [124, 178], torso: -75, legs: [abs([122, 196], -1, 180), abs([36, 196], -1, 175)], arms: [abs([162, 196], 1), abs([162, 196], 1)] },
+      { hip: [124, 180], torso: -12, head: -5, legs: [abs([122, 196], -1, 180), abs([36, 196], -1, 175)], arms: [abs([214, 196], 1), abs([214, 196], 1)] },
+    ),
+  },
+  straddle: {
+    duration: 5,
+    ...FRONT,
+    view: [0, 60, 260, 150],
+    cue: "Vista de frente: piernas abiertas y estiradas; lleva las manos al frente, espalda larga.",
+    keys: hold(
+      { hip: [130, 190], torso: -90, legs: [abs([226, 196], 1, -90), abs([34, 196], -1, -90)], arms: [abs([176, 194], 1), abs([84, 194], -1)] },
+      { hip: [130, 190], torso: -90, legs: [abs([226, 196], 1, -90), abs([34, 196], -1, -90)], arms: [abs([196, 196], 1), abs([64, 196], -1)] },
+    ),
+  },
+};
+
+/** Animación para un estiramiento, según su nombre. */
+export function stretchAnimationFor(name: string): Anim | undefined {
+  const n = norm(name);
+  if (n.includes("figura 4")) return STRETCH.figure4;
+  if (n.includes("gluteo cruzado")) return STRETCH.glutealCross;
+  if (n.includes("femoral")) return STRETCH.hamstringBand;
+  if (n.includes("cuadriceps")) return STRETCH.quadStanding;
+  if (n.includes("flexor de cadera") || n.includes("zancada")) return STRETCH.hipFlexorLunge;
+  if (n.includes("mariposa")) return STRETCH.butterfly;
+  if (n.includes("pantorrilla")) return STRETCH.calfWall;
+  if (n.includes("postura del nino")) return STRETCH.childPose;
+  if (n.includes("pecho en")) return STRETCH.chestDoor;
+  if (n.includes("brazo cruzado")) return STRETCH.crossArm;
+  if (n.includes("triceps")) return STRETCH.tricepsOverhead;
+  if (n.includes("cuello")) return STRETCH.neckSide;
+  if (n.includes("cobra")) return STRETCH.cobra;
+  if (n.includes("pinza")) return STRETCH.seatedPike;
+  if (n.includes("paloma")) return STRETCH.pigeon;
+  if (n.includes("straddle") || n.includes("piernas abiertas")) return STRETCH.straddle;
+  if (n.includes("sentadilla")) return WARMUP.squatBW;
+  if (n.includes("gato")) return WARMUP.catCow;
+  return undefined;
+}
+
+export const STRETCH_ANIMATIONS = STRETCH;

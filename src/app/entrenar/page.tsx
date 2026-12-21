@@ -18,7 +18,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { Demo } from "@/components/Demo";
-import { warmupAnimationFor } from "@/data/animations";
+import { stretchAnimationFor, warmupAnimationFor } from "@/data/animations";
 import type { Anim } from "@/lib/figure";
 import { HowToButton } from "@/components/ExerciseDetail";
 import { TimerPanel } from "@/components/TimerPanel";
@@ -227,6 +227,7 @@ function StretchStage({ a, onFinish }: { a: ActiveSession; onFinish: () => void 
           done={!!a.stretchDone[w.id]}
           onToggle={() => toggleStretch(w.id)}
           demoUrl={w.demoUrl}
+          anim={stretchAnimationFor(w.name)}
         />
       ))}
       {all ? (
