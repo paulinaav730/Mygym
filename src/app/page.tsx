@@ -1,69 +1,145 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { CalendarDays, Coffee, Flame, Play, Trophy, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ActivityCalendar } from "@/components/Calendar";
+import { Button, Card, Empty, Loading, ProgressBar } from "@/components/ui";
+import { routinesForDay } from "@/lib/routines";
+import { useAppState } from "@/lib/store";
+import { computeStreaks, nextScheduled, totalCompleted, trainedDates, weekSummary } from "@/lib/stats";
+import type { Weekday } from "@/lib/types";
+import { dateKey, formatLongDate, WEEKDAYS_LONG } from "@/lib/utils";
+import { startWorkout } from "@/lib/workout";
+
+function greeting(h: number) {
+  if (h < 12) return "Buenos días";
+  if (h < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
+
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <Card className="flex flex-col gap-1 p-3">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase text-zinc-400">
+        {icon}
+        {label}
+      </div>
+      <div className="text-3xl font-black">{value}</div>
+    </Card>
+  );
+}
+
+export default function Dashboard() {
+  const s = useAppState();
+  const router = useRouter();
+  if (!s) return <Loading />;
+
+  const now = new Date();
+  const today = routinesForDay(s, now.getDay() as Weekday);
+  const doneToday = trainedDates(s).has(dateKey(now));
+  const streaks = computeStreaks(s, now);
+  const week = weekSummary(s, now);
+  const next = nextScheduled(s, now);
+  const active = s.activeSession;
+
+  const start = (id: string) => {
+    if (startWorkout(id)) router.push("/entrenar");
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header>
+        <p className="text-sm text-zinc-400">{formatLongDate(now)}</p>
+        <h1 className="text-3xl font-black tracking-tight">
+          {greeting(now.getHours())}
+          {s.settings.userName ? `, ${s.settings.userName}` : ""} 💪
+        </h1>
+      </header>
+
+      {active ? (
+        <Card className="border-lime-400/60">
+          <p className="text-xs font-bold uppercase text-lime-400">Entrenamiento en curso</p>
+          <p className="mb-3 text-xl font-bold">{active.routine.name}</p>
+          <Button variant="primary" size="xl" className="w-full" onClick={() => router.push("/entrenar")}>
+            <Play /> CONTINUAR ENTRENAMIENTO
+          </Button>
+        </Card>
+      ) : s.routines.length === 0 ? (
+        <Empty>
+          <p className="mb-3">Aún no tienes rutinas.</p>
+          <Link href="/rutinas" className="font-bold text-lime-400 underline">
+            Crear mi primera rutina
+          </Link>
+        </Empty>
+      ) : today.length ? (
+        <Card>
+          <p className="text-xs font-bold uppercase text-zinc-400">Rutina de hoy</p>
+          {today.map((r) => (
+            <div key={r.id} className="mt-2">
+              <p className="text-xl font-bold">{r.name}</p>
+              <p className="mb-3 text-sm text-zinc-400">
+                {r.muscleGroup || "—"} · {r.exercises.length} ejercicios · ~{r.estimatedMin} min
+              </p>
+              <Button variant="primary" size="xl" className="w-full" onClick={() => start(r.id)}>
+                <Play /> INICIAR ENTRENAMIENTO
+              </Button>
+            </div>
+          ))}
+          {doneToday && (
+            <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-lime-400">
+              <CheckCircle2 size={18} /> Ya entrenaste hoy. ¡Bien hecho!
+            </p>
+          )}
+        </Card>
+      ) : (
+        <Card>
+          <div className="flex items-center gap-3">
+            <Coffee className="text-sky-400" size={32} />
+            <div>
+              <p className="text-xl font-bold">Hoy es día de descanso</p>
+              <p className="text-sm text-zinc-400">Descanso programado. Recuperarte también es entrenar.</p>
+            </div>
+          </div>
+          <Link href="/entrenar" className="mt-3 block text-sm font-semibold text-lime-400 underline">
+            Entrenar de todos modos
+          </Link>
+        </Card>
+      )}
+
+      {next && (
+        <Card className="flex items-center gap-3">
+          <CalendarDays className="text-lime-400" />
+          <div>
+            <p className="text-xs font-bold uppercase text-zinc-400">Próximo entrenamiento</p>
+            <p className="font-bold">
+              {WEEKDAYS_LONG[next.date.getDay()]} {next.date.getDate()} · {next.routine.name}
+            </p>
+          </div>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <Stat icon={<CalendarDays size={14} />} label="Esta semana" value={`${week.trainedDays} ${week.trainedDays === 1 ? "día" : "días"}`} />
+        <Stat icon={<Flame size={14} />} label="Racha actual" value={streaks.current} />
+        <Stat icon={<Trophy size={14} />} label="Récord racha" value={streaks.best} />
+        <Stat icon={<CheckCircle2 size={14} />} label="Completados" value={totalCompleted(s)} />
+      </div>
+
+      <Card>
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="font-bold">Progreso semanal</span>
+          <span className="text-zinc-400">
+            {week.scheduledDone}/{week.scheduled} programados · {week.percent}%
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <ProgressBar value={week.percent} />
+      </Card>
+
+      <Card>
+        <p className="mb-2 font-bold">Calendario de actividad</p>
+        <ActivityCalendar state={s} />
+      </Card>
     </div>
   );
 }

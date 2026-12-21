@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MY GYM
 
-## Getting Started
+Plataforma personal de entrenamiento (PWA) hecha con Next.js (App Router), TypeScript, Tailwind CSS y Lucide React.
+Los datos se guardan en el dispositivo (LocalStorage). No hay base de datos ni cuentas.
 
-First, run the development server:
+## Uso local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # desarrollo en http://localhost:3000
+npm run build    # compilación de producción
+npm start        # servir la compilación
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Los iconos de la PWA se generan con `node scripts/generate-icons.mjs`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/` — pantallas: Inicio, Rutinas (+ editor), Entrenar, Progreso, Historial, Ajustes, Biblioteca.
+- `src/lib/store.ts` — estado persistido en LocalStorage (sin problemas de hidratación).
+- `src/lib/workout.ts` — motor del entrenamiento: series, descansos (por marca temporal), pausa, historial.
+- `src/lib/stats.ts` — racha basada en días programados, cumplimiento semanal, progreso por ejercicio.
+- `src/lib/backup.ts` — exportación/importación JSON con validación.
+- `public/sw.js` — service worker (instalación y uso sin conexión).
 
-## Learn More
+## Subir a GitHub (repositorio privado)
 
-To learn more about Next.js, take a look at the following resources:
+1. Crea un repositorio **privado** vacío en https://github.com/new (sin README ni .gitignore), por ejemplo `my-gym`.
+2. En esta carpeta:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git remote add origin https://github.com/TU_USUARIO/my-gym.git
+git branch -M main
+git push -u origin main
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+(O con GitHub CLI: `gh repo create my-gym --private --source . --push`.)
 
-## Deploy on Vercel
+## Desplegar en Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Entra en https://vercel.com/new e importa el repositorio `my-gym` desde GitHub.
+2. Vercel detecta Next.js automáticamente: deja los valores por defecto (Build: `next build`). No hacen falta variables de entorno.
+3. Pulsa **Deploy**. Cada `git push` a `main` desplegará una nueva versión.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Instalar en el celular
+
+- **Android (Chrome):** abre la URL de Vercel → menú ⋮ → *Instalar aplicación*.
+- **iPhone (Safari):** abre la URL → Compartir → *Agregar a pantalla de inicio*.
+
+Los datos viven en el navegador del celular: usa **Ajustes → Exportar** para hacer respaldos.
+
+## Limitaciones conocidas
+
+- Recordatorios: usan notificaciones del navegador mientras la app está abierta o en segundo plano activa. **No** llegan con la app cerrada (no hay push con servidor en esta versión).
+- El aviso sonoro depende de que el navegador permita audio; en iPhone el modo silencio puede bloquearlo. La vibración solo funciona en Android.
+- Demostraciones visuales: cada ficha admite una URL de GIF, video (.mp4/.webm) o YouTube. Sin URL se muestra «Demostración visual pendiente».
