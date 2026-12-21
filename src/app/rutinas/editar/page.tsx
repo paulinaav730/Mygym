@@ -372,7 +372,7 @@ function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
           <button
             key={t.k}
             type="button"
-            className={cx("rounded-lg px-1 py-2 text-xs font-bold", tab === t.k ? "bg-lime-400 text-black" : "text-zinc-300")}
+            className={cx("rounded-lg px-1 py-2 text-xs font-bold", tab === t.k ? "bg-calm-400 text-black" : "text-zinc-300")}
             onClick={() => setTab(t.k)}
           >
             {t.label}
@@ -400,7 +400,7 @@ function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
                   <button
                     key={d}
                     type="button"
-                    className={cx("rounded-lg py-2 text-sm font-bold", on ? "bg-lime-400 text-black" : "bg-zinc-800 text-zinc-300")}
+                    className={cx("rounded-lg py-2 text-sm font-bold", on ? "bg-calm-400 text-black" : "bg-zinc-800 text-zinc-300")}
                     onClick={() => change({ days: on ? r.days.filter((x) => x !== d) : ([...r.days, d].sort() as Weekday[]) })}
                   >
                     {WEEKDAYS_SHORT[d]}
@@ -416,7 +416,7 @@ function Editor({ initial, isNew }: { initial: Routine; isNew: boolean }) {
             </span>
             <input
               type="checkbox"
-              className="h-7 w-7 shrink-0 accent-lime-400"
+              className="h-7 w-7 shrink-0 accent-calm-400"
               checked={!!r.optional}
               onChange={(e) => change({ optional: e.target.checked })}
             />

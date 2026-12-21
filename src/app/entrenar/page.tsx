@@ -18,6 +18,8 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { Demo } from "@/components/Demo";
+import { warmupAnimationFor } from "@/data/animations";
+import type { Anim } from "@/lib/figure";
 import { HowToButton } from "@/components/ExerciseDetail";
 import { TimerPanel } from "@/components/TimerPanel";
 import { Button, Card, Empty, Loading, Modal, NumberStepper, ProgressBar, useNow } from "@/components/ui";
@@ -63,12 +65,12 @@ function StartView({ s, summary }: { s: AppState; summary: HistoryEntry | null }
       <h1 className="text-2xl font-extrabold">Entrenamiento</h1>
       {s.routines.length === 0 && (
         <Empty>
-          No hay rutinas. <Link href="/rutinas" className="font-bold text-lime-400 underline">Crear rutina</Link>
+          No hay rutinas. <Link href="/rutinas" className="font-bold text-calm-400 underline">Crear rutina</Link>
         </Empty>
       )}
-      {today.length > 0 && <p className="text-sm font-bold uppercase text-lime-400">Programada para hoy</p>}
+      {today.length > 0 && <p className="text-sm font-bold uppercase text-calm-400">Programada para hoy</p>}
       {[...today, ...others].map((r, i) => (
-        <Card key={r.id} className={i < today.length ? "border-lime-400/60" : undefined}>
+        <Card key={r.id} className={i < today.length ? "border-calm-400/60" : undefined}>
           <p className="text-lg font-bold">{r.name}</p>
           <p className="mb-3 text-sm text-zinc-400">
             {r.muscleGroup || "—"} · {r.exercises.length} ejercicios · ~{r.estimatedMin} min
@@ -85,8 +87,8 @@ function StartView({ s, summary }: { s: AppState; summary: HistoryEntry | null }
 function Summary({ entry }: { entry: HistoryEntry }) {
   const sets = entry.exercises.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0);
   return (
-    <Card className="border-lime-400 bg-lime-400/10">
-      <div className="flex items-center gap-2 text-lime-400">
+    <Card className="border-calm-400 bg-calm-400/10">
+      <div className="flex items-center gap-2 text-calm-400">
         <Trophy /> <span className="text-lg font-extrabold">¡Entrenamiento guardado!</span>
       </div>
       <p className="mt-1 font-bold">{entry.routineName}</p>
@@ -94,7 +96,7 @@ function Summary({ entry }: { entry: HistoryEntry }) {
         {formatDuration(entry.durationSec)} · {entry.exercises.filter((e) => e.completed).length}/{entry.exercises.length} ejercicios · {sets} series ·{" "}
         {entry.status}
       </p>
-      <Link href="/historial" className="mt-2 inline-block text-sm font-bold text-lime-400 underline">
+      <Link href="/historial" className="mt-2 inline-block text-sm font-bold text-calm-400 underline">
         Ver en historial
       </Link>
     </Card>
@@ -113,6 +115,7 @@ function ActivityCard({
   done,
   onToggle,
   demoUrl,
+  anim,
 }: {
   a: ActiveSession;
   id: string;
@@ -123,23 +126,24 @@ function ActivityCard({
   done: boolean;
   onToggle: () => void;
   demoUrl?: string;
+  anim?: Anim;
 }) {
   const timerHere = a.timer?.kind === "activity" && a.timer.itemId === id ? a.timer : null;
   return (
-    <Card className={cx(done && "border-lime-400/50 opacity-80")}>
+    <Card className={cx(done && "border-calm-400/50 opacity-80")}>
       <div className="flex items-start gap-3">
         <button type="button" aria-label={done ? "Marcar como pendiente" : "Marcar como completada"} onClick={onToggle} className="mt-0.5 shrink-0">
-          {done ? <CheckCircle2 size={34} className="text-lime-400" /> : <Circle size={34} className="text-zinc-500" />}
+          {done ? <CheckCircle2 size={34} className="text-calm-400" /> : <Circle size={34} className="text-zinc-500" />}
         </button>
         <div className="min-w-0 flex-1">
           <p className={cx("text-lg font-bold", done && "line-through")}>{name || "Sin nombre"}</p>
-          {subtitle && <p className="text-sm text-lime-400">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-calm-400">{subtitle}</p>}
           {durationSec > 0 && <p className="text-sm text-zinc-400">Duración: {formatSeconds(durationSec)}</p>}
         </div>
       </div>
-      {demoUrl !== undefined && (
+      {(demoUrl !== undefined || anim) && (
         <div className="mt-3">
-          <Demo url={demoUrl} compact searchQuery={name} />
+          <Demo url={demoUrl ?? ""} compact searchQuery={name} anim={anim} />
         </div>
       )}
       {instructions && <p className="mt-3 whitespace-pre-line text-base font-semibold text-zinc-100">{instructions}</p>}
@@ -191,6 +195,7 @@ function WarmupStage({ a }: { a: ActiveSession }) {
           durationSec={w.durationSec}
           done={!!a.warmupDone[w.id]}
           onToggle={() => toggleWarmup(w.id)}
+          anim={warmupAnimationFor(w.name, a.routine.exercises[0]?.exerciseId)}
         />
       ))}
       <Button variant="primary" size="xl" onClick={() => setStage("main")}>
@@ -260,10 +265,10 @@ function SetRow({
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="flex w-full items-center justify-between rounded-xl bg-lime-400/10 px-3 py-3 text-left"
+        className="flex w-full items-center justify-between rounded-xl bg-calm-400/10 px-3 py-3 text-left"
       >
         <span className="flex items-center gap-2 font-bold">
-          <CheckCircle2 size={20} className="text-lime-400" /> Serie {idx + 1}
+          <CheckCircle2 size={20} className="text-calm-400" /> Serie {idx + 1}
         </span>
         <span className="font-mono font-bold">
           {log.weight ?? "—"} kg × {log.reps ?? "—"}
@@ -282,7 +287,7 @@ function SetRow({
   }
 
   return (
-    <div className={cx("rounded-xl border-2 p-3", editing ? "border-zinc-600" : "border-lime-400")}>
+    <div className={cx("rounded-xl border-2 p-3", editing ? "border-zinc-600" : "border-calm-400")}>
       <div className="mb-2 flex items-center justify-between">
         <span className="text-lg font-extrabold">
           {editing ? `Editar serie ${idx + 1}` : `SERIE ${idx + 1}`}
@@ -349,7 +354,7 @@ function ExerciseHeader({
 }) {
   return (
     <div>
-      <p className="text-xs font-bold uppercase text-lime-400">
+      <p className="text-xs font-bold uppercase text-calm-400">
         Ejercicio {index + 1} de {total}
       </p>
       {circuit && (
@@ -453,8 +458,8 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
       </div>
 
       {allDone && !exTimer && (
-        <Card className="border-lime-400 text-center">
-          <Trophy className="mx-auto text-lime-400" size={40} />
+        <Card className="border-calm-400 text-center">
+          <Trophy className="mx-auto text-calm-400" size={40} />
           <p className="mt-1 text-xl font-extrabold">¡Entrenamiento principal completado!</p>
           <Button variant="primary" size="xl" className="mt-3 w-full" onClick={() => setStage("stretch")}>
             IR A ESTIRAMIENTO <ChevronRight />
@@ -464,7 +469,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
 
       {a.awaitingNextExercise && nextEx ? (
         <>
-          <div className="rounded-2xl bg-lime-400 p-4 text-center text-black">
+          <div className="rounded-2xl bg-calm-400 p-4 text-center text-black">
             <CheckCircle2 className="mx-auto" size={36} />
             <p className="text-2xl font-black">EJERCICIO COMPLETADO</p>
             <p className="font-semibold">{info?.name}</p>
@@ -502,7 +507,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
               <Demo url={info?.demoUrl ?? ""} compact searchQuery={info?.name} exerciseId={info?.id} />
             </div>
             <HowToButton info={info} className="mt-2 w-full" />
-            {ex.notes && <p className="mt-2 rounded-lg bg-zinc-950 p-2 text-sm text-amber-200">📝 {ex.notes}</p>}
+            {ex.notes && <p className="mt-2 rounded-lg bg-zinc-950 p-2 text-sm text-amber-200">{ex.notes}</p>}
             {lastWeight !== undefined && lastWeight !== null && (
               <p className="mt-2 text-sm text-sky-300">Último peso usado: {lastWeight} kg</p>
             )}
@@ -514,7 +519,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
               </div>
               <div className="rounded-lg bg-zinc-950 p-2">
                 <div className="text-xs text-zinc-400">Completadas</div>
-                <div className="text-xl font-black text-lime-400">{doneCount}</div>
+                <div className="text-xl font-black text-calm-400">{doneCount}</div>
               </div>
               <div className="rounded-lg bg-zinc-950 p-2">
                 <div className="text-xs text-zinc-400">Restantes</div>
@@ -586,7 +591,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    {d ? <CheckCircle2 size={18} className="text-lime-400" /> : <Circle size={18} className="text-zinc-600" />}
+                    {d ? <CheckCircle2 size={18} className="text-calm-400" /> : <Circle size={18} className="text-zinc-600" />}
                     <span className={cx(d && "text-zinc-400")}>{inf?.name ?? "Ejercicio"}</span>
                     {inCircuit(a, e.id) && <Repeat size={14} className="text-sky-400" aria-label="En circuito" />}
                   </span>
@@ -625,7 +630,9 @@ function SessionView({ a, s, onFinished }: { a: ActiveSession; s: AppState; onFi
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="truncate text-xl font-extrabold">{a.routine.name}</h1>
-          <p className="font-mono text-sm text-zinc-400">⏱ {formatTimer(sessionElapsedMs(a, now))}</p>
+          <p className="flex items-center gap-1 font-mono text-sm text-zinc-400">
+            <TimerIcon size={14} aria-hidden /> {formatTimer(sessionElapsedMs(a, now))}
+          </p>
         </div>
         <div className="flex gap-2">
           <Button onClick={pauseWorkout} aria-label="Pausar entrenamiento">
@@ -643,7 +650,7 @@ function SessionView({ a, s, onFinished }: { a: ActiveSession; s: AppState; onFi
             key={st.k}
             type="button"
             onClick={() => setStage(st.k)}
-            className={cx("rounded-lg py-2 text-xs font-bold", a.stage === st.k ? "bg-lime-400 text-black" : "text-zinc-300")}
+            className={cx("rounded-lg py-2 text-xs font-bold", a.stage === st.k ? "bg-calm-400 text-black" : "text-zinc-300")}
           >
             {st.label}
           </button>

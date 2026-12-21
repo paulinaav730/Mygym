@@ -18,7 +18,7 @@ function Toggle({ label, checked, onChange, hint }: { label: string; checked: bo
         <span className="font-semibold">{label}</span>
         {hint && <span className="block text-xs text-zinc-500">{hint}</span>}
       </span>
-      <input type="checkbox" className="h-7 w-7 shrink-0 accent-lime-400" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="h-7 w-7 shrink-0 accent-calm-400" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
@@ -191,7 +191,7 @@ export default function SettingsPage() {
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
 
         {importResult && (
-          <div className={`mt-3 rounded-xl p-3 text-sm ${importResult.ok ? "bg-lime-400/10" : "bg-red-600/20"}`}>
+          <div className={`mt-3 rounded-xl p-3 text-sm ${importResult.ok ? "bg-calm-400/10" : "bg-red-600/20"}`}>
             {importResult.ok ? (
               <>
                 <p className="font-bold">Respaldo válido</p>
@@ -237,7 +237,7 @@ export default function SettingsPage() {
         >
           <RotateCcw size={18} /> Reiniciar todos los datos
         </Button>
-        {msg && <p className="mt-3 text-sm font-semibold text-lime-400">{msg}</p>}
+        {msg && <p className="mt-3 text-sm font-semibold text-calm-400">{msg}</p>}
       </Card>
 
       <p className="text-center text-xs text-zinc-600">MY GYM · v1.0</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, Circle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Card, Empty, Loading, PageHeader } from "@/components/ui";
 import { useAppState } from "@/lib/store";
@@ -29,7 +29,7 @@ function Entry({ h }: { h: HistoryEntry }) {
           <span
             className={cx(
               "rounded-full px-2 py-0.5 text-xs font-bold uppercase",
-              h.status === "completada" ? "bg-lime-400/20 text-lime-400" : "bg-amber-400/20 text-amber-300",
+              h.status === "completada" ? "bg-calm-400/20 text-calm-400" : "bg-amber-400/20 text-amber-300",
             )}
           >
             {h.status}
@@ -44,8 +44,9 @@ function Entry({ h }: { h: HistoryEntry }) {
           </p>
           {h.exercises.map((e, i) => (
             <div key={i}>
-              <p className="font-bold">
-                {e.completed ? "✅" : "⬜"} {e.name}
+              <p className="flex items-center gap-2 font-bold">
+                {e.completed ? <CheckCircle2 size={18} className="shrink-0 text-calm-400" aria-label="Completado" /> : <Circle size={18} className="shrink-0 text-zinc-500" aria-label="Pendiente" />}
+                {e.name}
               </p>
               <table className="mt-1 w-full text-sm">
                 <thead className="text-xs text-zinc-500">

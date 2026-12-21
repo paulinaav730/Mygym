@@ -54,7 +54,7 @@ export default function Dashboard() {
         <p className="text-sm text-zinc-400">{formatLongDate(now)}</p>
         <h1 className="text-3xl font-black tracking-tight">
           {greeting(now.getHours())}
-          {s.settings.userName ? `, ${s.settings.userName}` : ""} 💪
+          {s.settings.userName ? `, ${s.settings.userName}` : ""}
         </h1>
       </header>
 
@@ -72,8 +72,8 @@ export default function Dashboard() {
       )}
 
       {active ? (
-        <Card className="border-lime-400/60">
-          <p className="text-xs font-bold uppercase text-lime-400">Entrenamiento en curso</p>
+        <Card className="border-calm-400/60">
+          <p className="text-xs font-bold uppercase text-calm-400">Entrenamiento en curso</p>
           <p className="mb-3 text-xl font-bold">{active.routine.name}</p>
           <Button variant="primary" size="xl" className="w-full" onClick={() => router.push("/entrenar")}>
             <Play /> CONTINUAR ENTRENAMIENTO
@@ -82,7 +82,7 @@ export default function Dashboard() {
       ) : s.routines.length === 0 ? (
         <Empty>
           <p className="mb-3">Aún no tienes rutinas.</p>
-          <Link href="/rutinas" className="font-bold text-lime-400 underline">
+          <Link href="/rutinas" className="font-bold text-calm-400 underline">
             Crear mi primera rutina
           </Link>
         </Empty>
@@ -102,7 +102,7 @@ export default function Dashboard() {
             </div>
           ))}
           {doneToday && (
-            <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-lime-400">
+            <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-calm-400">
               <CheckCircle2 size={18} /> Ya entrenaste hoy. ¡Bien hecho!
             </p>
           )}
@@ -116,7 +116,7 @@ export default function Dashboard() {
               <p className="text-sm text-zinc-400">Descanso programado. Recuperarte también es entrenar.</p>
             </div>
           </div>
-          <Link href="/entrenar" className="mt-3 block text-sm font-semibold text-lime-400 underline">
+          <Link href="/entrenar" className="mt-3 block text-sm font-semibold text-calm-400 underline">
             Entrenar de todos modos
           </Link>
         </Card>
@@ -124,7 +124,7 @@ export default function Dashboard() {
 
       {next && (
         <Card className="flex items-center gap-3">
-          <CalendarDays className="text-lime-400" />
+          <CalendarDays className="text-calm-400" />
           <div>
             <p className="text-xs font-bold uppercase text-zinc-400">Próximo entrenamiento</p>
             <p className="font-bold">

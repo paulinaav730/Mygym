@@ -5,7 +5,7 @@ import { anchorPoint, poseAt, solve, type Anim, type P, type Prop, type Skeleton
 
 const NEAR = "#e4e4e7";
 const FAR = "#71717a";
-const WEIGHT = "#a3e635";
+const WEIGHT = "#7ea3d1";
 const MACHINE = "#52525b";
 
 function pt(sk: Skeleton, p: P | string): P {
@@ -83,6 +83,15 @@ function PropShape({ p, sk }: { p: Prop; sk: Skeleton }) {
   }
 }
 
+/** Punto de control de la curva de la espalda. */
+function spineCtrl(sk: Skeleton): P {
+  const dx = sk.shoulder[0] - sk.hip[0];
+  const dy = sk.shoulder[1] - sk.hip[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const k = (2 * sk.spine) / len;
+  return [Math.round(((sk.hip[0] + sk.shoulder[0]) / 2 + dy * k) * 100) / 100, Math.round(((sk.hip[1] + sk.shoulder[1]) / 2 - dx * k) * 100) / 100];
+}
+
 function Figure({ sk, anim }: { sk: Skeleton; anim: Anim }) {
   const legs = sk.legs;
   const arms = sk.arms;
@@ -104,7 +113,17 @@ function Figure({ sk, anim }: { sk: Skeleton; anim: Anim }) {
       {legs[1] && limb([legs[1].root, legs[1].knee, legs[1].ankle, legs[1].foot], FAR, 7, "l2")}
       {arms[1] && limb([arms[1].root, arms[1].elbow, arms[1].hand], FAR, 6, "a2")}
       {/* Torso y cabeza */}
-      {limb([sk.hip, sk.shoulder], NEAR, 10, "t")}
+      {sk.spine ? (
+        <path
+          d={`M${sk.hip.join(",")} Q${spineCtrl(sk).join(",")} ${sk.shoulder.join(",")}`}
+          fill="none"
+          stroke={NEAR}
+          strokeWidth={10}
+          strokeLinecap="round"
+        />
+      ) : (
+        limb([sk.hip, sk.shoulder], NEAR, 10, "t")
+      )}
       <circle cx={sk.headC[0]} cy={sk.headC[1]} r={headR} fill={NEAR} />
       {/* Miembros cercanos */}
       {limb([legs[0].root, legs[0].knee, legs[0].ankle, legs[0].foot], NEAR, 7, "l1")}
@@ -126,7 +145,7 @@ export function ExerciseAnimation({ anim, className, staticT }: { anim: Anim; cl
       // ~30 fps es suficiente y ahorra batería.
       if (now - last > 33) {
         last = now;
-        setT((((now - start) / 1000) % anim.duration) / anim.duration);
+        setT(((Math.max(0, now - start) / 1000) % anim.duration) / anim.duration);
       }
       raf = requestAnimationFrame(loop);
     };

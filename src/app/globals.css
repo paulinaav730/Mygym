@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Color de acento: azul tranquilo. */
+@theme {
+  --color-calm-300: #a8c3e3;
+  --color-calm-400: #7ea3d1;
+  --color-calm-500: #5d85b8;
+  --color-calm-600: #486c9c;
+}
+
 :root {
   color-scheme: dark;
 }

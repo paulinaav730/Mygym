@@ -42,17 +42,17 @@ export function TimerPanel({
       ref={ref}
       className={cx(
         "scroll-mt-4 rounded-2xl border-2 p-4 text-center",
-        done ? "animate-pulse border-lime-400 bg-lime-400/15" : "border-sky-500 bg-sky-500/10",
+        done ? "animate-pulse border-calm-400 bg-calm-400/15" : "border-sky-500 bg-sky-500/10",
       )}
       role="timer"
       aria-live="polite"
     >
       <div className="text-sm font-bold uppercase tracking-widest text-zinc-300">{title ?? timer.label}</div>
-      <div className={cx("my-2 font-mono text-7xl font-black tabular-nums", done ? "text-lime-400" : "text-white")}>
+      <div className={cx("my-2 font-mono text-7xl font-black tabular-nums", done ? "text-calm-400" : "text-white")}>
         {formatTimer(remaining)}
       </div>
       {done ? (
-        <div className="mb-2 text-lg font-extrabold text-lime-400">¡TIEMPO CUMPLIDO!</div>
+        <div className="mb-2 text-lg font-extrabold text-calm-400">¡TIEMPO CUMPLIDO!</div>
       ) : (
         <div className="mx-auto mb-3 h-2 w-full max-w-xs overflow-hidden rounded-full bg-zinc-800">
           <div className="h-full bg-sky-400" style={{ width: `${Math.min(100, pct)}%` }} />

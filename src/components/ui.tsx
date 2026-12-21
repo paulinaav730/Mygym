@@ -41,8 +41,8 @@ export function Card({ children, className }: { children: ReactNode; className?:
 type BtnVariant = "primary" | "secondary" | "danger" | "ghost" | "success";
 
 const variants: Record<BtnVariant, string> = {
-  primary: "bg-lime-400 text-black hover:bg-lime-300 active:bg-lime-500",
-  success: "bg-emerald-500 text-black hover:bg-emerald-400",
+  primary: "bg-calm-400 text-black hover:bg-calm-300 active:bg-calm-500",
+  success: "bg-calm-500 text-black hover:bg-calm-400",
   secondary: "bg-zinc-800 text-zinc-100 hover:bg-zinc-700 active:bg-zinc-600",
   danger: "bg-red-600 text-white hover:bg-red-500",
   ghost: "bg-transparent text-zinc-300 hover:bg-zinc-800",
@@ -220,12 +220,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base outline-none focus:border-lime-400";
+  "w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base outline-none focus:border-calm-400";
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div className={cx("h-2.5 w-full overflow-hidden rounded-full bg-zinc-800", className)}>
-      <div className="h-full rounded-full bg-lime-400 transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <div className="h-full rounded-full bg-calm-400 transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }

@@ -41,13 +41,13 @@ function BottomNav() {
                 href={href}
                 className={cx(
                   "relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold",
-                  active ? "text-lime-400" : "text-zinc-400",
+                  active ? "text-calm-400" : "text-zinc-400",
                 )}
               >
                 <Icon size={22} />
                 {label}
                 {href === "/entrenar" && training && (
-                  <span className="absolute right-3 top-1.5 h-2.5 w-2.5 rounded-full bg-lime-400" />
+                  <span className="absolute right-3 top-1.5 h-2.5 w-2.5 rounded-full bg-calm-400" />
                 )}
               </Link>
             </li>
@@ -111,7 +111,7 @@ function MiniTimer() {
       href="/entrenar"
       className={cx(
         "fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between rounded-xl px-4 py-3 font-bold shadow-lg",
-        rem <= 0 ? "animate-pulse bg-lime-400 text-black" : "bg-sky-600 text-white",
+        rem <= 0 ? "animate-pulse bg-calm-400 text-black" : "bg-sky-600 text-white",
       )}
     >
       <span className="flex items-center gap-2">

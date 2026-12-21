@@ -7,9 +7,9 @@ import type { AppState } from "@/lib/types";
 import { addDays, cx, MONTHS, startOfWeek } from "@/lib/utils";
 
 const styles: Record<DayStatus, string> = {
-  trained: "bg-lime-400 text-black font-bold",
+  trained: "bg-calm-400 text-black font-bold",
   missed: "bg-red-600/30 text-red-300",
-  scheduled: "border border-lime-400/60 text-zinc-100",
+  scheduled: "border border-calm-400/60 text-zinc-100",
   rest: "text-zinc-500",
   "future-rest": "text-zinc-600",
 };
@@ -65,9 +65,9 @@ export function ActivityCalendar({ state }: { state: AppState }) {
         })}
       </div>
       <div className="mt-3 flex flex-wrap gap-3 text-xs text-zinc-400">
-        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded bg-lime-400" /> Entrenado</span>
+        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded bg-calm-400" /> Entrenado</span>
         <span className="flex items-center gap-1"><i className="h-3 w-3 rounded bg-red-600/40" /> No cumplido</span>
-        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded border border-lime-400/60" /> Programado</span>
+        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded border border-calm-400/60" /> Programado</span>
       </div>
     </div>
   );

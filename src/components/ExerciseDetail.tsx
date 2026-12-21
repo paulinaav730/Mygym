@@ -9,7 +9,7 @@ import { Button, Modal } from "./ui";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mt-4">
-      <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-lime-400">{title}</h3>
+      <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-calm-400">{title}</h3>
       <div className="text-sm leading-relaxed text-zinc-200">{children}</div>
     </div>
   );

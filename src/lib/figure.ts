@@ -28,6 +28,8 @@ export interface Pose {
   torso: number;
   /** Dirección de la cabeza; por defecto la del torso. */
   head?: number;
+  /** Curvatura de la espalda: positivo = redondeada (hacia arriba si mira a la derecha). */
+  spine?: number;
   legs: [Limb] | [Limb, Limb];
   arms: [Limb] | [Limb, Limb];
 }
@@ -112,6 +114,7 @@ export interface Skeleton {
   hip: P;
   shoulder: P;
   headC: P;
+  spine: number;
   legs: { root: P; knee: P; ankle: P; foot: P }[];
   arms: { root: P; elbow: P; hand: P }[];
 }
@@ -144,6 +147,7 @@ export function solve(pose: Pose, anim: Anim): Skeleton {
     hip: q(pose.hip),
     shoulder: q(shoulder),
     headC: q(headC),
+    spine: Math.round((pose.spine ?? 0) * 100) / 100,
     legs: legs.map((l) => ({ root: q(l.root), knee: q(l.knee), ankle: q(l.ankle), foot: q(l.foot) })),
     arms: arms.map((l) => ({ root: q(l.root), elbow: q(l.elbow), hand: q(l.hand) })),
   };
@@ -177,6 +181,7 @@ export function lerpPose(a: Pose, b: Pose, t: number, anim: Anim): Pose {
   return {
     hip: lerpP(a.hip, b.hip, t),
     torso: lerpAngle(a.torso, b.torso, t),
+    spine: a.spine !== undefined || b.spine !== undefined ? lerp(a.spine ?? 0, b.spine ?? 0, t) : undefined,
     head: a.head !== undefined || b.head !== undefined ? lerpAngle(a.head ?? a.torso, b.head ?? b.torso, t) : undefined,
     legs: lerpLimbs(a.legs, b.legs, t, sa.legs.map((l) => l.root), sb.legs.map((l) => l.root), a.hip, b.hip) as Pose["legs"],
     arms: lerpLimbs(a.arms, b.arms, t, sa.arms.map((l) => l.root), sb.arms.map((l) => l.root), a.hip, b.hip) as Pose["arms"],
@@ -186,7 +191,9 @@ export function lerpPose(a: Pose, b: Pose, t: number, anim: Anim): Pose {
 const ease = (x: number) => x * x * (3 - 2 * x);
 
 /** Pose de la animación en la fase t (0..1). */
-export function poseAt(anim: Anim, t: number): Pose {
+export function poseAt(anim: Anim, phase: number): Pose {
+  // Fase siempre en [0, 1), aunque llegue negativa o mayor que 1.
+  const t = Number.isFinite(phase) ? ((phase % 1) + 1) % 1 : 0;
   if (anim.frame) return anim.frame(t);
   const keys = anim.keys ?? [];
   if (keys.length === 1) return keys[0];

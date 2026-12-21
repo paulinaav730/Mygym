@@ -12,7 +12,7 @@ export function BarChart({ data, unit = "" }: { data: { label: string; value: nu
         const bh = (d.value / max) * (h - 20);
         return (
           <g key={i}>
-            <rect x={i * bw + bw * 0.18} y={h - bh} width={bw * 0.64} height={Math.max(bh, 1)} rx={4} fill={d.value ? "#a3e635" : "#3f3f46"} />
+            <rect x={i * bw + bw * 0.18} y={h - bh} width={bw * 0.64} height={Math.max(bh, 1)} rx={4} fill={d.value ? "#7ea3d1" : "#3f3f46"} />
             <text x={i * bw + bw / 2} y={h - bh - 5} textAnchor="middle" fontSize="11" fill="#e4e4e7">
               {d.value ? `${d.value}${unit}` : ""}
             </text>
@@ -43,10 +43,10 @@ export function LineChart({ data, unit = "" }: { data: { label: string; value: n
   const step = Math.ceil(data.length / 6);
   return (
     <svg viewBox={`0 0 ${w} ${h + 16}`} className="w-full" role="img" aria-label="Gráfico de evolución">
-      <path d={path} fill="none" stroke="#a3e635" strokeWidth={2.5} />
+      <path d={path} fill="none" stroke="#7ea3d1" strokeWidth={2.5} />
       {data.map((d, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(d.value)} r={4} fill="#a3e635" />
+          <circle cx={x(i)} cy={y(d.value)} r={4} fill="#7ea3d1" />
           {(i % step === 0 || i === data.length - 1) && (
             <>
               <text x={x(i)} y={y(d.value) - 9} textAnchor="middle" fontSize="11" fill="#e4e4e7">

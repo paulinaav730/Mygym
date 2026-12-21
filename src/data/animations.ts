@@ -472,3 +472,144 @@ export const ANIMATIONS: Record<string, Anim> = {
 export function animationFor(exerciseId: string | undefined): Anim | undefined {
   return exerciseId ? ANIMATIONS[exerciseId] : undefined;
 }
+
+/* ------------------------------ Calentamiento ------------------------------ */
+
+const FRONT = { hipW: 9, shoulderW: 15, dims: { foot: 4 } } as const;
+
+function sinFrame(duration: number, cue: string, extra: Partial<Anim>, frame: (f: number) => Pose): Anim {
+  return { duration, mode: "loop", cue, ...extra, frame: (t) => frame(2 * Math.PI * t) };
+}
+
+/** Cuadrupedia (manos y rodillas en el suelo), mirando a la derecha. */
+const quad = (over: Partial<Pose> = {}): Pose => ({
+  hip: [100, 150],
+  torso: -12,
+  head: 0,
+  legs: [abs([56, 196], -1, 180), abs([56, 196], -1, 180)],
+  arms: [abs([157, 198], 1), abs([157, 198], 1)],
+  ...over,
+});
+
+const WARMUP: Record<string, Anim> = {
+  hipCircles: sinFrame(2.4, "Manos en la cadera: dibuja círculos amplios con la cadera, 10 por lado.", FRONT, (f) => ({
+    hip: [130 + 11 * Math.cos(f), 104 + 3 * Math.sin(f)],
+    torso: -90 - 7 * Math.cos(f),
+    legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)],
+    arms: [fromHip([16, -2], -1), fromHip([-16, -2], 1)],
+  })),
+  legSwing: {
+    duration: 2,
+    cue: "Apóyate en algo firme y balancea la pierna adelante y atrás, relajada.",
+    props: [{ kind: "line", from: [180, 70], to: [180, 200], w: 6 }],
+    keys: [
+      { hip: [128, 104], torso: -90, legs: [polarLeg(125, 88, 20), abs([128, 194])], arms: [abs([180, 106], 1), rel([2, 58])] },
+      { hip: [128, 104], torso: -90, legs: [polarLeg(45, 88, -20), abs([128, 194])], arms: [abs([180, 106], 1), rel([2, 58])] },
+    ],
+  },
+  squatBW: {
+    duration: 3.4,
+    cue: "Baja profundo con el pecho arriba y quédate 2 s abajo.",
+    keys: [
+      { hip: [130, 104], torso: -90, legs: [abs([130, 194])], arms: [polar(80, 60)] },
+      { hip: [100, 160], torso: -55, legs: [abs([130, 194])], arms: [polar(-5, 60)] },
+      { hip: [100, 160], torso: -55, legs: [abs([130, 194])], arms: [polar(-5, 60)] },
+    ],
+  },
+  lateralWalk: {
+    duration: 3,
+    mode: "loop",
+    ...FRONT,
+    dims: { thigh: 30, foot: 4 },
+    cue: "Media sentadilla y banda tensa: paso lateral sin juntar los pies del todo.",
+    props: [{ kind: "line", from: "ankle", to: "ankle2", w: 3, color: "weight" }],
+    keys: [
+      { hip: [124, 130], torso: -90, legs: [abs([138, 196], -1, 90), abs([110, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [136, 130], torso: -90, legs: [abs([162, 196], -1, 90), abs([110, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [148, 130], torso: -90, legs: [abs([162, 196], -1, 90), abs([134, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+      { hip: [136, 130], torso: -90, legs: [abs([162, 196], -1, 90), abs([110, 196], 1, 90)], arms: [rel([8, 60], -1), rel([-8, 60], 1)] },
+    ],
+  },
+  hingeBW: {
+    duration: 3,
+    cue: "Manos en la cadera: llévala atrás con la espalda recta y vuelve apretando glúteo.",
+    keys: [
+      { hip: [127, 105], torso: -90, legs: [abs([130, 194])], arms: [fromHip([10, -6], 1)] },
+      { hip: [104, 112], torso: -14, legs: [abs([130, 194])], arms: [fromHip([10, -6], 1)] },
+    ],
+  },
+  armCircles: sinFrame(2, "Brazos estirados: círculos amplios, 10 adelante y 10 atrás.", {}, (f) => {
+    const ang = (f * 180) / Math.PI + 90;
+    return { hip: [130, 104], torso: -90, legs: [abs([130, 194])], arms: [polar(ang, 61), polar(ang, 61)] };
+  }),
+  catCow: {
+    duration: 4,
+    view: [0, 70, 260, 140],
+    cue: "Redondea la espalda mirando al ombligo, luego hunde la espalda mirando al frente.",
+    keys: [
+      quad({ spine: 14, head: 100 }),
+      quad({ spine: -10, head: -35 }),
+    ],
+  },
+  quadRotation: {
+    duration: 3.4,
+    view: [0, 50, 260, 160],
+    cue: "Desde cuadrupedia, abre el brazo hacia el techo siguiéndolo con la mirada.",
+    keys: [
+      quad({ arms: [abs([150, 196], 1), abs([157, 198], 1)], head: 60 }),
+      quad({ arms: [polar(-95, 61), abs([157, 198], 1)], head: -70 }),
+    ],
+  },
+  pullApart: {
+    duration: 2.4,
+    ...FRONT,
+    cue: "Vista de frente: brazos al frente a la altura del pecho; abre la banda juntando los omóplatos.",
+    props: [{ kind: "line", from: "hand", to: "hand2", w: 3, color: "weight" }],
+    keys: [
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [rel([-4, 14], 1), rel([4, 14], -1)] },
+      { hip: [130, 104], torso: -90, legs: [abs([142, 196], -1, 90), abs([118, 196], 1, 90)], arms: [polar(-2, 61, 1), polar(182, 61, -1)] },
+    ],
+  },
+  scapRetraction: {
+    duration: 2.4,
+    cue: "Brazos estirados al frente: junta los omóplatos sin doblar los codos y suelta.",
+    keys: [
+      { hip: [130, 104], torso: -88, legs: [abs([130, 194])], arms: [polar(0, 61), polar(0, 61)] },
+      { hip: [130, 104], torso: -96, head: -92, legs: [abs([130, 194])], arms: [polar(0, 61), polar(0, 61)] },
+    ],
+  },
+};
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+/**
+ * Animación para una actividad de calentamiento, según su nombre.
+ * "Series ligeras del primer ejercicio" usa la animación de ese ejercicio.
+ */
+export function warmupAnimationFor(name: string, firstExerciseId?: string): Anim | undefined {
+  const n = norm(name);
+  if (n.includes("primer ejercicio")) return animationFor(firstExerciseId);
+  if (n.includes("caminata lateral")) return WARMUP.lateralWalk;
+  if (n.includes("caminadora") || n.includes("caminata") || n.includes("calor")) return ANIMATIONS["ex-caminata-suave"];
+  if (n.includes("eliptica")) return ANIMATIONS["ex-eliptica"];
+  if (n.includes("bici")) return ANIMATIONS["ex-bici-suave"];
+  if (n.includes("circulos de cadera")) return WARMUP.hipCircles;
+  if (n.includes("balanceo de pierna")) return WARMUP.legSwing;
+  if (n.includes("sentadilla")) return WARMUP.squatBW;
+  if (n.includes("puente")) return ANIMATIONS["ex-hip-thrust-o-puente"];
+  if (n.includes("bisagra")) return WARMUP.hingeBW;
+  if (n.includes("circulos de brazos")) return WARMUP.armCircles;
+  if (n.includes("gato")) return WARMUP.catCow;
+  if (n.includes("rotacion") && n.includes("cuadrupedia")) return WARMUP.quadRotation;
+  if (n.includes("pull apart")) return WARMUP.pullApart;
+  if (n.includes("face pull")) return ANIMATIONS["ex-face-pull-polea"];
+  if (n.includes("retraccion escapular")) return WARMUP.scapRetraction;
+  return undefined;
+}
+
+/** Todas las animaciones de calentamiento (para revisión). */
+export const WARMUP_ANIMATIONS = WARMUP;

@@ -55,7 +55,7 @@ export default function RoutinesPage() {
               <div className="mt-2 flex flex-wrap gap-1">
                 {r.days.length ? (
                   WEEK_ORDER.filter((d) => r.days.includes(d)).map((d) => (
-                    <span key={d} className="rounded-full bg-lime-400/15 px-2 py-0.5 text-xs font-bold text-lime-400">
+                    <span key={d} className="rounded-full bg-calm-400/15 px-2 py-0.5 text-xs font-bold text-calm-400">
                       {WEEKDAYS_SHORT[d]}
                     </span>
                   ))

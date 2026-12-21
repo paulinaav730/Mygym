@@ -3,6 +3,7 @@
 import { ImageOff } from "lucide-react";
 import { useState } from "react";
 import { animationFor } from "@/data/animations";
+import type { Anim } from "@/lib/figure";
 import { ExerciseAnimation } from "./ExerciseAnimation";
 
 type DemoKind = "image" | "video" | "youtube" | "link" | "none";
@@ -31,16 +32,19 @@ export function Demo({
   compact = false,
   searchQuery,
   exerciseId,
+  anim: animProp,
 }: {
   url: string;
   compact?: boolean;
   searchQuery?: string;
   exerciseId?: string;
+  /** Animación explícita (p. ej. calentamiento); si no, se busca por exerciseId. */
+  anim?: Anim;
 }) {
   const [failed, setFailed] = useState(false);
   const kind = demoKind(url);
   const box = compact ? "h-40" : "aspect-video";
-  const anim = animationFor(exerciseId);
+  const anim = animProp ?? animationFor(exerciseId);
   const searchHref = searchQuery
     ? `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery + " técnica correcta")}`
     : null;
@@ -52,7 +56,7 @@ export function Demo({
         <div className="flex items-center justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
           <span>Animación esquemática</span>
           {searchHref && (
-            <a href={searchHref} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-lime-400 underline">
+            <a href={searchHref} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-calm-400 underline">
               Ver video real
             </a>
           )}
@@ -75,7 +79,7 @@ export function Demo({
             href={searchHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-bold text-lime-400 underline"
+            className="text-sm font-bold text-calm-400 underline"
           >
             Buscar video en YouTube
           </a>
@@ -126,7 +130,7 @@ export function Demo({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex ${box} w-full items-center justify-center rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-center font-semibold text-lime-400 underline`}
+      className={`flex ${box} w-full items-center justify-center rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-center font-semibold text-calm-400 underline`}
     >
       Abrir demostración en otra pestaña
     </a>
