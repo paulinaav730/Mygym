@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { MY_EXERCISES } from "@/data/myExercises";
+import { MY_ROUTINES, MY_RULES } from "@/data/myRoutines";
 import type { AppState, Settings } from "./types";
+import { deepClone } from "./utils";
 
 export const STORAGE_KEY = "mygym:v1";
 const CORRUPT_KEY = "mygym:corrupt-backup";
@@ -17,6 +20,7 @@ export function defaultSettings(): Settings {
     defaultRestAfterExerciseSec: 120,
     createdAt: Date.now(),
     lastReminderDate: null,
+    rules: [],
   };
 }
 
@@ -29,6 +33,15 @@ export function emptyState(): AppState {
     history: [],
     activeSession: null,
   };
+}
+
+/** Estado inicial con las rutinas del usuario ("Gimnasio v3"). */
+export function seededState(): AppState {
+  const s = emptyState();
+  s.routines = deepClone(MY_ROUTINES).map((r) => ({ ...r, createdAt: Date.now() }));
+  s.library = deepClone(MY_EXERCISES);
+  s.settings.rules = [...MY_RULES];
+  return s;
 }
 
 /** Completa campos faltantes (datos de versiones anteriores o importados). */
@@ -52,7 +65,7 @@ function load(): AppState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const fresh = emptyState();
+      const fresh = seededState();
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       return fresh;
     }

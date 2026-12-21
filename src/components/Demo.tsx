@@ -24,7 +24,7 @@ export function demoKind(url: string): DemoKind {
 }
 
 /** Muestra la demostración real del ejercicio o el aviso de "pendiente". */
-export function Demo({ url, compact = false }: { url: string; compact?: boolean }) {
+export function Demo({ url, compact = false, searchQuery }: { url: string; compact?: boolean; searchQuery?: string }) {
   const [failed, setFailed] = useState(false);
   const kind = demoKind(url);
   const box = compact ? "h-40" : "aspect-video";
@@ -36,6 +36,16 @@ export function Demo({ url, compact = false }: { url: string; compact?: boolean 
         <span className="text-sm font-semibold">
           {failed ? "No se pudo cargar la demostración" : "Demostración visual pendiente"}
         </span>
+        {searchQuery && (
+          <a
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery + " técnica correcta")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-bold text-lime-400 underline"
+          >
+            Buscar video en YouTube
+          </a>
+        )}
       </div>
     );
   }

@@ -34,7 +34,7 @@ function Text({ value }: { value: string }) {
 export function ExerciseDetailContent({ info }: { info: ExerciseInfo }) {
   return (
     <div>
-      <Demo url={info.demoUrl} />
+      <Demo url={info.demoUrl} searchQuery={info.name} />
       <div className="mt-3 flex flex-wrap gap-2 text-xs">
         {info.muscleGroup && <span className="rounded-full bg-zinc-800 px-3 py-1">{info.muscleGroup}</span>}
         {info.equipment && <span className="rounded-full bg-zinc-800 px-3 py-1">{info.equipment}</span>}

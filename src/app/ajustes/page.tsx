@@ -7,8 +7,9 @@ import { DaySchedule } from "@/components/DaySchedule";
 import { Button, Card, Field, inputCls, Loading, PageHeader } from "@/components/ui";
 import { beep, notificationPermission, requestNotificationPermission, showNotification, vibrate } from "@/lib/alerts";
 import { buildBackup, parseBackup, type ImportResult } from "@/lib/backup";
+import { restoreMyRoutines } from "@/lib/routines";
 import { emptyState, getState, replaceState, update, updateSettings, useAppState } from "@/lib/store";
-import { dateKey } from "@/lib/utils";
+import { dateKey, linesToList } from "@/lib/utils";
 
 function Toggle({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
@@ -85,6 +86,29 @@ export default function SettingsPage() {
             <BookOpen size={18} /> Biblioteca
           </Link>
         </div>
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 text-lg font-bold">Mis reglas</h2>
+        <p className="mb-2 text-sm text-zinc-400">Se muestran en Inicio. Una por línea.</p>
+        <textarea
+          className={inputCls}
+          rows={6}
+          defaultValue={(st.rules ?? []).join("\n")}
+          onBlur={(e) => updateSettings({ rules: linesToList(e.target.value) })}
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mt-3 w-full"
+          onClick={() => {
+            if (!confirm("¿Restaurar tus rutinas originales (Gimnasio v3)? Se reemplazan los cambios hechos a esas 6 rutinas y a sus fichas (se conservan el historial, las demás rutinas y las URLs de demostración).")) return;
+            restoreMyRoutines();
+            setMsg("Rutinas originales restauradas.");
+          }}
+        >
+          <RotateCcw size={16} /> Restaurar mis rutinas originales
+        </Button>
       </Card>
 
       <Card>

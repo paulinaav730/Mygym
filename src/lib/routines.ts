@@ -1,5 +1,7 @@
 "use client";
 
+import { MY_EXERCISES } from "@/data/myExercises";
+import { MY_ROUTINES, MY_RULES } from "@/data/myRoutines";
 import { getState, update } from "./store";
 import type { AppState, ExerciseInfo, Routine, Weekday } from "./types";
 import { deepClone, uid } from "./utils";
@@ -113,4 +115,27 @@ export function scheduledDays(s: AppState): Set<Weekday> {
   const set = new Set<Weekday>();
   s.routines.forEach((r) => r.days.forEach((d) => set.add(d)));
   return set;
+}
+
+/**
+ * Restaura las rutinas originales del usuario y sus fichas.
+ * Reemplaza solo las rutinas/fichas con esos ids; conserva el resto, el historial
+ * y las URLs de demostración ya guardadas.
+ */
+export function restoreMyRoutines() {
+  update((s) => {
+    const routineIds = new Set(MY_ROUTINES.map((r) => r.id));
+    const lib = new Map(s.library.map((l) => [l.id, l]));
+    const sheets = MY_EXERCISES.map((e) => ({ ...e, demoUrl: lib.get(e.id)?.demoUrl || e.demoUrl }));
+    const sheetIds = new Set(sheets.map((e) => e.id));
+    return {
+      ...s,
+      routines: [
+        ...deepClone(MY_ROUTINES).map((r) => ({ ...r, createdAt: Date.now() })),
+        ...s.routines.filter((r) => !routineIds.has(r.id)),
+      ],
+      library: [...sheets, ...s.library.filter((l) => !sheetIds.has(l.id))],
+      settings: { ...s.settings, rules: s.settings.rules?.length ? s.settings.rules : [...MY_RULES] },
+    };
+  });
 }

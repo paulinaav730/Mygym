@@ -107,6 +107,8 @@ export function formatSeconds(sec: number): string {
 
 /** Primer número dentro de un texto de repeticiones ("10-12" → 10). */
 export function parseRepsNumber(text: string): number | null {
+  // Objetivos de tiempo ("30 s por lado", "20–25 min") no son repeticiones.
+  if (/\d\s*(s|seg|min)\b/i.test(text)) return null;
   const m = text.match(/\d+/);
   return m ? Number(m[0]) : null;
 }
@@ -124,4 +126,10 @@ export function linesToList(text: string): string[] {
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
+}
+
+/** Texto del objetivo: añade "reps" solo si no es un objetivo de tiempo. */
+export function formatRepsTarget(reps: string): string {
+  if (!reps.trim()) return "—";
+  return /\d\s*(s|seg|min)\b/i.test(reps) ? reps : `${reps} reps`;
 }

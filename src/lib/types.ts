@@ -73,6 +73,8 @@ export interface Settings {
   defaultRestAfterExerciseSec: number;
   createdAt: number;
   lastReminderDate: string | null;
+  /** Reglas personales mostradas en Inicio. */
+  rules: string[];
 }
 
 export type TimerKind = "set" | "exercise" | "activity";

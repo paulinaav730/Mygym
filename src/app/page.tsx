@@ -136,6 +136,19 @@ export default function Dashboard() {
         <ProgressBar value={week.percent} />
       </Card>
 
+      {s.settings.rules?.length > 0 && (
+        <Card>
+          <details>
+            <summary className="cursor-pointer font-bold">Mis reglas</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-300">
+              {s.settings.rules.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </details>
+        </Card>
+      )}
+
       <Card>
         <p className="mb-2 font-bold">Calendario de actividad</p>
         <ActivityCalendar state={s} />

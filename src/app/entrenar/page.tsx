@@ -23,7 +23,7 @@ import { Button, Card, Empty, Loading, Modal, NumberStepper, ProgressBar, useNow
 import { routinesForDay } from "@/lib/routines";
 import { useAppState } from "@/lib/store";
 import type { ActiveSession, AppState, ExerciseInfo, HistoryEntry, SetLog, Stage, Timer, Weekday } from "@/lib/types";
-import { cx, formatDuration, formatSeconds, formatTimer } from "@/lib/utils";
+import { cx, formatDuration, formatRepsTarget, formatSeconds, formatTimer } from "@/lib/utils";
 import {
   addExtraSet,
   clearTimer,
@@ -130,16 +130,16 @@ function ActivityCard({
         <div className="min-w-0 flex-1">
           <p className={cx("text-lg font-bold", done && "line-through")}>{name || "Sin nombre"}</p>
           {subtitle && <p className="text-sm text-lime-400">{subtitle}</p>}
-          <p className="text-sm text-zinc-400">Duración: {formatSeconds(durationSec)}</p>
+          {durationSec > 0 && <p className="text-sm text-zinc-400">Duración: {formatSeconds(durationSec)}</p>}
         </div>
       </div>
       {demoUrl !== undefined && (
         <div className="mt-3">
-          <Demo url={demoUrl} compact />
+          <Demo url={demoUrl} compact searchQuery={name} />
         </div>
       )}
-      {instructions && <p className="mt-3 whitespace-pre-line text-sm text-zinc-200">{instructions}</p>}
-      <div className="mt-3">
+      {instructions && <p className="mt-3 whitespace-pre-line text-base font-semibold text-zinc-100">{instructions}</p>}
+      <div className={cx("mt-3", durationSec <= 0 && !timerHere && "hidden")}>
         {timerHere ? (
           <TimerPanel
             timer={timerHere}
@@ -249,7 +249,7 @@ function SetRow({
   last: SetLog | null;
 }) {
   const [editing, setEditing] = useState(false);
-  const target = `${log.targetReps || "—"} reps${log.targetWeight !== null ? ` × ${log.targetWeight} kg` : ""}`;
+  const target = `${formatRepsTarget(log.targetReps)}${log.targetWeight !== null ? ` × ${log.targetWeight} kg` : ""}`;
 
   if (log.done && !editing) {
     return (
@@ -443,7 +443,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
             <p className="text-xs font-bold uppercase text-zinc-400">Próximo ejercicio</p>
             <p className="text-xl font-bold">{nextInfo?.name ?? "Ejercicio"}</p>
             <p className="mb-3 text-sm text-zinc-400">
-              {nextEx.sets.length} series · {nextEx.sets.map((x) => x.reps || "—").join(" / ")} reps
+              {nextEx.sets.length} series · {nextEx.sets.map((x) => formatRepsTarget(x.reps)).join(" / ")}
             </p>
             <HowToButton info={nextInfo} className="w-full" />
             {!exTimer && (
@@ -458,7 +458,7 @@ function MainStage({ a, s }: { a: ActiveSession; s: AppState }) {
           <Card>
             <ExerciseHeader info={info} ex={ex} index={idx} total={exercises.length} />
             <div className="mt-3">
-              <Demo url={info?.demoUrl ?? ""} compact />
+              <Demo url={info?.demoUrl ?? ""} compact searchQuery={info?.name} />
             </div>
             <HowToButton info={info} className="mt-2 w-full" />
             {ex.notes && <p className="mt-2 rounded-lg bg-zinc-950 p-2 text-sm text-amber-200">📝 {ex.notes}</p>}
